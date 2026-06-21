@@ -502,7 +502,7 @@ namespace CoreKeeperInventoryEditor
             this.Inventory_TabPage.Padding = new System.Windows.Forms.Padding(3);
             this.Inventory_TabPage.Size = new System.Drawing.Size(732, 423);
             this.Inventory_TabPage.TabIndex = 0;
-            this.Inventory_TabPage.Text = "Inventory";
+            this.Inventory_TabPage.Text = "物品栏";
             // 
             // GetInventoryAddresses_Button
             // 
@@ -511,7 +511,7 @@ namespace CoreKeeperInventoryEditor
             this.GetInventoryAddresses_Button.Name = "GetInventoryAddresses_Button";
             this.GetInventoryAddresses_Button.Size = new System.Drawing.Size(148, 23);
             this.GetInventoryAddresses_Button.TabIndex = 1;
-            this.GetInventoryAddresses_Button.Text = "Get Inventory Addresses";
+            this.GetInventoryAddresses_Button.Text = "获取物品栏地址";
             this.GetInventoryAddresses_Button.UseVisualStyleBackColor = true;
             this.GetInventoryAddresses_Button.Click += new System.EventHandler(this.GetInventoryAddresses_Button_Click);
             // 
@@ -743,7 +743,7 @@ namespace CoreKeeperInventoryEditor
             this.NextInvAddress_Button.Name = "NextInvAddress_Button";
             this.NextInvAddress_Button.Size = new System.Drawing.Size(59, 23);
             this.NextInvAddress_Button.TabIndex = 4;
-            this.NextInvAddress_Button.Text = "Next";
+            this.NextInvAddress_Button.Text = "下一个";
             this.NextInvAddress_Button.UseVisualStyleBackColor = true;
             this.NextInvAddress_Button.Click += new System.EventHandler(this.NextInvAddress_Button_Click);
             // 
@@ -755,7 +755,7 @@ namespace CoreKeeperInventoryEditor
             this.PreviousInvAddress_Button.Name = "PreviousInvAddress_Button";
             this.PreviousInvAddress_Button.Size = new System.Drawing.Size(59, 23);
             this.PreviousInvAddress_Button.TabIndex = 2;
-            this.PreviousInvAddress_Button.Text = "Previous";
+            this.PreviousInvAddress_Button.Text = "上一个";
             this.PreviousInvAddress_Button.UseVisualStyleBackColor = true;
             this.PreviousInvAddress_Button.Click += new System.EventHandler(this.PreviousInvAddress_Button_Click);
             // 
@@ -776,7 +776,7 @@ namespace CoreKeeperInventoryEditor
             this.RemoveAll_Button.Name = "RemoveAll_Button";
             this.RemoveAll_Button.Size = new System.Drawing.Size(98, 23);
             this.RemoveAll_Button.TabIndex = 5;
-            this.RemoveAll_Button.Text = "Remove All";
+            this.RemoveAll_Button.Text = "清空";
             this.RemoveAll_Button.UseVisualStyleBackColor = true;
             this.RemoveAll_Button.Click += new System.EventHandler(this.RemoveAll_Button_Click);
             // 
@@ -788,7 +788,7 @@ namespace CoreKeeperInventoryEditor
             this.ReloadInventory_Button.Name = "ReloadInventory_Button";
             this.ReloadInventory_Button.Size = new System.Drawing.Size(98, 23);
             this.ReloadInventory_Button.TabIndex = 6;
-            this.ReloadInventory_Button.Text = "Reload Inventory";
+            this.ReloadInventory_Button.Text = "重载物品栏";
             this.ReloadInventory_Button.UseVisualStyleBackColor = true;
             this.ReloadInventory_Button.Click += new System.EventHandler(this.ReloadInventory_Button_Click);
             // 
@@ -1131,7 +1131,7 @@ namespace CoreKeeperInventoryEditor
             this.Inventory_RichTextBox.ScrollBars = System.Windows.Forms.RichTextBoxScrollBars.None;
             this.Inventory_RichTextBox.Size = new System.Drawing.Size(250, 21);
             this.Inventory_RichTextBox.TabIndex = 3;
-            this.Inventory_RichTextBox.Text = "Addresses Loaded: 0";
+            this.Inventory_RichTextBox.Text = "已加载地址：0";
             // 
             // Player_TabPage
             // 
@@ -1150,7 +1150,7 @@ namespace CoreKeeperInventoryEditor
             this.Player_TabPage.Padding = new System.Windows.Forms.Padding(3);
             this.Player_TabPage.Size = new System.Drawing.Size(732, 423);
             this.Player_TabPage.TabIndex = 1;
-            this.Player_TabPage.Text = "Player";
+            this.Player_TabPage.Text = "玩家";
             // 
             // Power_Label
             // 
@@ -1161,7 +1161,7 @@ namespace CoreKeeperInventoryEditor
             this.Power_Label.Name = "Power_Label";
             this.Power_Label.Size = new System.Drawing.Size(37, 13);
             this.Power_Label.TabIndex = 0;
-            this.Power_Label.Text = "Power";
+            this.Power_Label.Text = "强度";
             // 
             // TimeS_Label
             // 
@@ -1172,7 +1172,7 @@ namespace CoreKeeperInventoryEditor
             this.TimeS_Label.Name = "TimeS_Label";
             this.TimeS_Label.Size = new System.Drawing.Size(44, 13);
             this.TimeS_Label.TabIndex = 0;
-            this.TimeS_Label.Text = "Time (s)";
+            this.TimeS_Label.Text = "时间（秒）";
             // 
             // BuffType_Label
             // 
@@ -1183,7 +1183,7 @@ namespace CoreKeeperInventoryEditor
             this.BuffType_Label.Name = "BuffType_Label";
             this.BuffType_Label.Size = new System.Drawing.Size(53, 13);
             this.BuffType_Label.TabIndex = 0;
-            this.BuffType_Label.Text = "Buff Type";
+            this.BuffType_Label.Text = "增益类型";
             // 
             // PlayerTab_GroupBox
             // 
@@ -1217,7 +1217,7 @@ namespace CoreKeeperInventoryEditor
             this.About_TabPage.Padding = new System.Windows.Forms.Padding(3);
             this.About_TabPage.Size = new System.Drawing.Size(354, 133);
             this.About_TabPage.TabIndex = 0;
-            this.About_TabPage.Text = "About";
+            this.About_TabPage.Text = "关于";
             this.About_TabPage.UseVisualStyleBackColor = true;
             // 
             // About_RichTextBox
@@ -1244,7 +1244,7 @@ namespace CoreKeeperInventoryEditor
             this.Debug_TabPage.Padding = new System.Windows.Forms.Padding(3);
             this.Debug_TabPage.Size = new System.Drawing.Size(354, 133);
             this.Debug_TabPage.TabIndex = 1;
-            this.Debug_TabPage.Text = "Debug";
+            this.Debug_TabPage.Text = "调试";
             this.Debug_TabPage.UseVisualStyleBackColor = true;
             // 
             // ClearDebugLog_Button
@@ -1261,7 +1261,7 @@ namespace CoreKeeperInventoryEditor
             this.ClearDebugLog_Button.Name = "ClearDebugLog_Button";
             this.ClearDebugLog_Button.Size = new System.Drawing.Size(35, 19);
             this.ClearDebugLog_Button.TabIndex = 1;
-            this.ClearDebugLog_Button.Text = "Clear";
+            this.ClearDebugLog_Button.Text = "清空";
             this.ClearDebugLog_Button.UseVisualStyleBackColor = true;
             this.ClearDebugLog_Button.Click += new System.EventHandler(this.ClearDebugLog_Button_Click);
             // 
@@ -1276,7 +1276,7 @@ namespace CoreKeeperInventoryEditor
             this.Debug_RichTextBox.ScrollBars = System.Windows.Forms.RichTextBoxScrollBars.ForcedVertical;
             this.Debug_RichTextBox.Size = new System.Drawing.Size(348, 127);
             this.Debug_RichTextBox.TabIndex = 0;
-            this.Debug_RichTextBox.Text = "If any unknown items are found, their ID\'s will appear here!\n--------------------" +
+            this.Debug_RichTextBox.Text = "如果发现未知物品，其 ID 会显示在这里！\n--------------------" +
     "--------------------------------------------------------------------------------" +
     "--------";
             // 
@@ -1288,7 +1288,7 @@ namespace CoreKeeperInventoryEditor
             this.WorldTools_TabPage.Name = "WorldTools_TabPage";
             this.WorldTools_TabPage.Size = new System.Drawing.Size(354, 133);
             this.WorldTools_TabPage.TabIndex = 3;
-            this.WorldTools_TabPage.Text = "World-Tools";
+            this.WorldTools_TabPage.Text = "世界工具";
             this.WorldTools_TabPage.UseVisualStyleBackColor = true;
             // 
             // ClearWorldToolsLog_Button
@@ -1305,7 +1305,7 @@ namespace CoreKeeperInventoryEditor
             this.ClearWorldToolsLog_Button.Name = "ClearWorldToolsLog_Button";
             this.ClearWorldToolsLog_Button.Size = new System.Drawing.Size(35, 19);
             this.ClearWorldToolsLog_Button.TabIndex = 1;
-            this.ClearWorldToolsLog_Button.Text = "Clear";
+            this.ClearWorldToolsLog_Button.Text = "清空";
             this.ClearWorldToolsLog_Button.UseVisualStyleBackColor = true;
             this.ClearWorldToolsLog_Button.Click += new System.EventHandler(this.ClearWorldToolsLog_Button_Click);
             // 
@@ -1319,7 +1319,7 @@ namespace CoreKeeperInventoryEditor
             this.WorldTools_RichTextBox.ScrollBars = System.Windows.Forms.RichTextBoxScrollBars.ForcedVertical;
             this.WorldTools_RichTextBox.Size = new System.Drawing.Size(348, 127);
             this.WorldTools_RichTextBox.TabIndex = 0;
-            this.WorldTools_RichTextBox.Text = "Information regarding the world tools will appear here.\n-------------------------" +
+            this.WorldTools_RichTextBox.Text = "世界工具相关信息会显示在这里。\n-------------------------" +
     "--------------------------------------------------------------------------------" +
     "---\n";
             // 
@@ -1343,7 +1343,7 @@ namespace CoreKeeperInventoryEditor
             this.DevTools_TabPage.Name = "DevTools_TabPage";
             this.DevTools_TabPage.Size = new System.Drawing.Size(354, 133);
             this.DevTools_TabPage.TabIndex = 2;
-            this.DevTools_TabPage.Text = "Dev-Tools";
+            this.DevTools_TabPage.Text = "开发工具";
             // 
             // DevToolsDelay_Label
             // 
@@ -1373,7 +1373,7 @@ namespace CoreKeeperInventoryEditor
             this.DevSettings_Label.Name = "DevSettings_Label";
             this.DevSettings_Label.Size = new System.Drawing.Size(77, 13);
             this.DevSettings_Label.TabIndex = 0;
-            this.DevSettings_Label.Text = "Dev Settings ↓";
+            this.DevSettings_Label.Text = "开发设置 ↓";
             // 
             // DevTools4_Label
             // 
@@ -1507,7 +1507,7 @@ namespace CoreKeeperInventoryEditor
             this.SpecialThanks_TabPage.Name = "SpecialThanks_TabPage";
             this.SpecialThanks_TabPage.Size = new System.Drawing.Size(354, 133);
             this.SpecialThanks_TabPage.TabIndex = 4;
-            this.SpecialThanks_TabPage.Text = "Special Thanks";
+            this.SpecialThanks_TabPage.Text = "特别鸣谢";
             this.SpecialThanks_TabPage.UseVisualStyleBackColor = true;
             // 
             // SpecialThanks_RichTextBox
@@ -1538,7 +1538,7 @@ namespace CoreKeeperInventoryEditor
             this.PlayerTools_GroupBox.Size = new System.Drawing.Size(342, 221);
             this.PlayerTools_GroupBox.TabIndex = 0;
             this.PlayerTools_GroupBox.TabStop = false;
-            this.PlayerTools_GroupBox.Text = "Player Tools";
+            this.PlayerTools_GroupBox.Text = "玩家工具";
             // 
             // PlayerTools_Panel
             // 
@@ -1613,7 +1613,7 @@ namespace CoreKeeperInventoryEditor
             this.FreezeItemSlots_Label.Name = "FreezeItemSlots_Label";
             this.FreezeItemSlots_Label.Size = new System.Drawing.Size(94, 13);
             this.FreezeItemSlots_Label.TabIndex = 50;
-            this.FreezeItemSlots_Label.Text = "- Freeze Item Slots";
+            this.FreezeItemSlots_Label.Text = "- 冻结物品槽";
             // 
             // ForceNoclip_Checkbox
             // 
@@ -1641,7 +1641,7 @@ namespace CoreKeeperInventoryEditor
             this.MaxMinecartSpeed_Label.Name = "MaxMinecartSpeed_Label";
             this.MaxMinecartSpeed_Label.Size = new System.Drawing.Size(88, 13);
             this.MaxMinecartSpeed_Label.TabIndex = 47;
-            this.MaxMinecartSpeed_Label.Text = "- MaxSpeed: 800";
+            this.MaxMinecartSpeed_Label.Text = "- 最高速度：800";
             this.MaxMinecartSpeed_Label.Visible = false;
             // 
             // MaxMinecartSpeed_TrackBar
@@ -1683,7 +1683,7 @@ namespace CoreKeeperInventoryEditor
             this.MinecartSpeed_Label.Name = "MinecartSpeed_Label";
             this.MinecartSpeed_Label.Size = new System.Drawing.Size(88, 13);
             this.MinecartSpeed_Label.TabIndex = 41;
-            this.MinecartSpeed_Label.Text = "- Minecart Speed";
+            this.MinecartSpeed_Label.Text = "- 矿车速度";
             // 
             // TrashInventory_ToggleSwitch
             // 
@@ -1705,7 +1705,7 @@ namespace CoreKeeperInventoryEditor
             this.TrashInventory_Label.Name = "TrashInventory_Label";
             this.TrashInventory_Label.Size = new System.Drawing.Size(87, 13);
             this.TrashInventory_Label.TabIndex = 39;
-            this.TrashInventory_Label.Text = "- Trash Inventory";
+            this.TrashInventory_Label.Text = "- 清理物品栏";
             // 
             // KeepInventory_ToggleSwitch
             // 
@@ -1727,16 +1727,16 @@ namespace CoreKeeperInventoryEditor
             this.KeepInventory_Label.Name = "KeepInventory_Label";
             this.KeepInventory_Label.Size = new System.Drawing.Size(85, 13);
             this.KeepInventory_Label.TabIndex = 37;
-            this.KeepInventory_Label.Text = "- Keep Inventory";
+            this.KeepInventory_Label.Text = "- 保留物品栏";
             // 
             // OpenSkillEditor_Button
             // 
             this.OpenSkillEditor_Button.ForeColor = System.Drawing.Color.Black;
             this.OpenSkillEditor_Button.Location = new System.Drawing.Point(353, 114);
             this.OpenSkillEditor_Button.Name = "OpenSkillEditor_Button";
-            this.OpenSkillEditor_Button.Size = new System.Drawing.Size(156, 23);
+            this.OpenSkillEditor_Button.Size = new System.Drawing.Size(170, 23);
             this.OpenSkillEditor_Button.TabIndex = 35;
-            this.OpenSkillEditor_Button.Text = "Open Skill Editor 2.0 (Beta)";
+            this.OpenSkillEditor_Button.Text = "打开技能编辑器 2.0 (Beta)";
             this.OpenSkillEditor_Button.UseVisualStyleBackColor = true;
             this.OpenSkillEditor_Button.Click += new System.EventHandler(this.OpenSkillEditor_Button_Click);
             // 
@@ -1765,7 +1765,7 @@ namespace CoreKeeperInventoryEditor
             this.Range_Label.Name = "Range_Label";
             this.Range_Label.Size = new System.Drawing.Size(48, 13);
             this.Range_Label.TabIndex = 34;
-            this.Range_Label.Text = "- Range:";
+            this.Range_Label.Text = "- 范围：";
             // 
             // Range_ToggleSwitch
             // 
@@ -1787,7 +1787,7 @@ namespace CoreKeeperInventoryEditor
             this.PlaceAnywhere_Label.Name = "PlaceAnywhere_Label";
             this.PlaceAnywhere_Label.Size = new System.Drawing.Size(90, 13);
             this.PlaceAnywhere_Label.TabIndex = 32;
-            this.PlaceAnywhere_Label.Text = "- Place Anywhere";
+            this.PlaceAnywhere_Label.Text = "- 任意放置";
             // 
             // PlaceAnywhere_ToggleSwitch
             // 
@@ -1810,7 +1810,7 @@ namespace CoreKeeperInventoryEditor
             this.MoreMobs_Label.Name = "MoreMobs_Label";
             this.MoreMobs_Label.Size = new System.Drawing.Size(45, 13);
             this.MoreMobs_Label.TabIndex = 30;
-            this.MoreMobs_Label.Text = "More →";
+            this.MoreMobs_Label.Text = "更多 →";
             // 
             // Godmode_ToggleSwitch
             // 
@@ -1832,7 +1832,7 @@ namespace CoreKeeperInventoryEditor
             this.DisplayPosition_Label.Name = "DisplayPosition_Label";
             this.DisplayPosition_Label.Size = new System.Drawing.Size(87, 13);
             this.DisplayPosition_Label.TabIndex = 0;
-            this.DisplayPosition_Label.Text = "- Display Position";
+            this.DisplayPosition_Label.Text = "- 显示位置";
             // 
             // PassiveAI_Label
             // 
@@ -1842,7 +1842,7 @@ namespace CoreKeeperInventoryEditor
             this.PassiveAI_Label.Name = "PassiveAI_Label";
             this.PassiveAI_Label.Size = new System.Drawing.Size(63, 13);
             this.PassiveAI_Label.TabIndex = 27;
-            this.PassiveAI_Label.Text = "- Passive AI";
+            this.PassiveAI_Label.Text = "- 被动 AI";
             // 
             // OpenChunkVisualizer_Button
             // 
@@ -1851,7 +1851,7 @@ namespace CoreKeeperInventoryEditor
             this.OpenChunkVisualizer_Button.Name = "OpenChunkVisualizer_Button";
             this.OpenChunkVisualizer_Button.Size = new System.Drawing.Size(127, 23);
             this.OpenChunkVisualizer_Button.TabIndex = 19;
-            this.OpenChunkVisualizer_Button.Text = "Open Chunk Visualizer";
+            this.OpenChunkVisualizer_Button.Text = "打开区块查看器";
             this.OpenChunkVisualizer_Button.UseVisualStyleBackColor = true;
             this.OpenChunkVisualizer_Button.Click += new System.EventHandler(this.OpenChunkVisualizer_Button_Click);
             // 
@@ -1887,7 +1887,7 @@ namespace CoreKeeperInventoryEditor
             this.Godmode_Label.Name = "Godmode_Label";
             this.Godmode_Label.Size = new System.Drawing.Size(59, 13);
             this.Godmode_Label.TabIndex = 0;
-            this.Godmode_Label.Text = "- Godmode";
+            this.Godmode_Label.Text = "- 无敌模式";
             // 
             // InfiniteResources_Label
             // 
@@ -1897,7 +1897,7 @@ namespace CoreKeeperInventoryEditor
             this.InfiniteResources_Label.Name = "InfiniteResources_Label";
             this.InfiniteResources_Label.Size = new System.Drawing.Size(98, 13);
             this.InfiniteResources_Label.TabIndex = 19;
-            this.InfiniteResources_Label.Text = "- Infinite Resources";
+            this.InfiniteResources_Label.Text = "- 无限资源";
             // 
             // PassiveAI_ToggleSwitch
             // 
@@ -1943,7 +1943,7 @@ namespace CoreKeeperInventoryEditor
             this.Suicide_Label.Name = "Suicide_Label";
             this.Suicide_Label.Size = new System.Drawing.Size(48, 13);
             this.Suicide_Label.TabIndex = 0;
-            this.Suicide_Label.Text = "- Suicide";
+            this.Suicide_Label.Text = "- 自杀";
             // 
             // ForceRecall_Label
             // 
@@ -1953,7 +1953,7 @@ namespace CoreKeeperInventoryEditor
             this.ForceRecall_Label.Name = "ForceRecall_Label";
             this.ForceRecall_Label.Size = new System.Drawing.Size(73, 13);
             this.ForceRecall_Label.TabIndex = 23;
-            this.ForceRecall_Label.Text = "- Force Recall";
+            this.ForceRecall_Label.Text = "- 强制召回";
             // 
             // OpenChunkVisualizer_Label
             // 
@@ -1974,7 +1974,7 @@ namespace CoreKeeperInventoryEditor
             this.InfiniteFood_Label.Name = "InfiniteFood_Label";
             this.InfiniteFood_Label.Size = new System.Drawing.Size(71, 13);
             this.InfiniteFood_Label.TabIndex = 0;
-            this.InfiniteFood_Label.Text = "- Infinite Food";
+            this.InfiniteFood_Label.Text = "- 无限饱食";
             // 
             // FreeCrafting_Label
             // 
@@ -1984,7 +1984,7 @@ namespace CoreKeeperInventoryEditor
             this.FreeCrafting_Label.Name = "FreeCrafting_Label";
             this.FreeCrafting_Label.Size = new System.Drawing.Size(73, 13);
             this.FreeCrafting_Label.TabIndex = 25;
-            this.FreeCrafting_Label.Text = "- Free Crafting";
+            this.FreeCrafting_Label.Text = "- 免费制作";
             // 
             // Suicide_ToggleSwitch
             // 
@@ -2030,7 +2030,7 @@ namespace CoreKeeperInventoryEditor
             this.Speed_Label.Name = "Speed_Label";
             this.Speed_Label.Size = new System.Drawing.Size(47, 13);
             this.Speed_Label.TabIndex = 0;
-            this.Speed_Label.Text = "- Speed:";
+            this.Speed_Label.Text = "- 速度：";
             // 
             // InfiniteMana_Label
             // 
@@ -2040,7 +2040,7 @@ namespace CoreKeeperInventoryEditor
             this.InfiniteMana_Label.Name = "InfiniteMana_Label";
             this.InfiniteMana_Label.Size = new System.Drawing.Size(74, 13);
             this.InfiniteMana_Label.TabIndex = 21;
-            this.InfiniteMana_Label.Text = "- Infinite Mana";
+            this.InfiniteMana_Label.Text = "- 无限法力";
             // 
             // FreeCrafting_ToggleSwitch
             // 
@@ -2091,7 +2091,7 @@ namespace CoreKeeperInventoryEditor
             this.Noclip_Label.Name = "Noclip_Label";
             this.Noclip_Label.Size = new System.Drawing.Size(102, 13);
             this.Noclip_Label.TabIndex = 0;
-            this.Noclip_Label.Text = "- Noclip (Space OR)";
+            this.Noclip_Label.Text = "- 穿墙（Space 或）";
             // 
             // MaxMinecartSpeedArrow_Label
             // 
@@ -2132,7 +2132,7 @@ namespace CoreKeeperInventoryEditor
             this.GetAddresses_Button.Name = "GetAddresses_Button";
             this.GetAddresses_Button.Size = new System.Drawing.Size(92, 23);
             this.GetAddresses_Button.TabIndex = 6;
-            this.GetAddresses_Button.Text = "Get Addresses";
+            this.GetAddresses_Button.Text = "获取地址";
             this.GetAddresses_Button.UseVisualStyleBackColor = true;
             this.GetAddresses_Button.Click += new System.EventHandler(this.GetAddresses_Button_Click);
             // 
@@ -2145,7 +2145,7 @@ namespace CoreKeeperInventoryEditor
             this.PlayerTools_RichTextBox.ScrollBars = System.Windows.Forms.RichTextBoxScrollBars.None;
             this.PlayerTools_RichTextBox.Size = new System.Drawing.Size(230, 21);
             this.PlayerTools_RichTextBox.TabIndex = 12;
-            this.PlayerTools_RichTextBox.Text = "Addresses Loaded: 0";
+            this.PlayerTools_RichTextBox.Text = "已加载地址：0";
             // 
             // ImportExport_GroupBox
             // 
@@ -2159,7 +2159,7 @@ namespace CoreKeeperInventoryEditor
             this.ImportExport_GroupBox.Size = new System.Drawing.Size(122, 105);
             this.ImportExport_GroupBox.TabIndex = 0;
             this.ImportExport_GroupBox.TabStop = false;
-            this.ImportExport_GroupBox.Text = "Import / Export";
+            this.ImportExport_GroupBox.Text = "导入 / 导出";
             // 
             // ImportExport_ProgressBar
             // 
@@ -2175,7 +2175,7 @@ namespace CoreKeeperInventoryEditor
             this.ExportPlayer_Button.Name = "ExportPlayer_Button";
             this.ExportPlayer_Button.Size = new System.Drawing.Size(103, 23);
             this.ExportPlayer_Button.TabIndex = 5;
-            this.ExportPlayer_Button.Text = "Export Player";
+            this.ExportPlayer_Button.Text = "导出玩家";
             this.ExportPlayer_Button.UseVisualStyleBackColor = true;
             this.ExportPlayer_Button.Click += new System.EventHandler(this.ExportPlayer_Button_Click);
             // 
@@ -2186,7 +2186,7 @@ namespace CoreKeeperInventoryEditor
             this.ImportPlayer_Button.Name = "ImportPlayer_Button";
             this.ImportPlayer_Button.Size = new System.Drawing.Size(103, 23);
             this.ImportPlayer_Button.TabIndex = 4;
-            this.ImportPlayer_Button.Text = "Import Player";
+            this.ImportPlayer_Button.Text = "导入玩家";
             this.ImportPlayer_Button.UseVisualStyleBackColor = true;
             this.ImportPlayer_Button.Click += new System.EventHandler(this.ImportPlayer_Button_Click);
             // 
@@ -2204,7 +2204,7 @@ namespace CoreKeeperInventoryEditor
             this.ChangePlayersName_GroupBox.Size = new System.Drawing.Size(238, 105);
             this.ChangePlayersName_GroupBox.TabIndex = 0;
             this.ChangePlayersName_GroupBox.TabStop = false;
-            this.ChangePlayersName_GroupBox.Text = "Change Player\'s Name";
+            this.ChangePlayersName_GroupBox.Text = "修改玩家名称";
             // 
             // CurrentName_Label
             // 
@@ -2214,7 +2214,7 @@ namespace CoreKeeperInventoryEditor
             this.CurrentName_Label.Name = "CurrentName_Label";
             this.CurrentName_Label.Size = new System.Drawing.Size(75, 13);
             this.CurrentName_Label.TabIndex = 2;
-            this.CurrentName_Label.Text = "Current Name:";
+            this.CurrentName_Label.Text = "当前名称：";
             // 
             // NewName_Label
             // 
@@ -2224,7 +2224,7 @@ namespace CoreKeeperInventoryEditor
             this.NewName_Label.Name = "NewName_Label";
             this.NewName_Label.Size = new System.Drawing.Size(63, 13);
             this.NewName_Label.TabIndex = 4;
-            this.NewName_Label.Text = "New Name:";
+            this.NewName_Label.Text = "新名称：";
             // 
             // ChanngeName_Button
             // 
@@ -2233,7 +2233,7 @@ namespace CoreKeeperInventoryEditor
             this.ChanngeName_Button.Name = "ChanngeName_Button";
             this.ChanngeName_Button.Size = new System.Drawing.Size(218, 23);
             this.ChanngeName_Button.TabIndex = 3;
-            this.ChanngeName_Button.Text = "Change Name";
+            this.ChanngeName_Button.Text = "修改名称";
             this.ChanngeName_Button.UseVisualStyleBackColor = true;
             this.ChanngeName_Button.Click += new System.EventHandler(this.ChanngeName_Button_Click);
             // 
@@ -2266,7 +2266,7 @@ namespace CoreKeeperInventoryEditor
             this.BuffEditor_GroupBox.Size = new System.Drawing.Size(343, 52);
             this.BuffEditor_GroupBox.TabIndex = 0;
             this.BuffEditor_GroupBox.TabStop = false;
-            this.BuffEditor_GroupBox.Text = "Buff Editor";
+            this.BuffEditor_GroupBox.Text = "增益编辑器";
             // 
             // TimeS_NumericUpDown
             // 
@@ -2292,7 +2292,7 @@ namespace CoreKeeperInventoryEditor
             this.ApplyBuff_Button.Name = "ApplyBuff_Button";
             this.ApplyBuff_Button.Size = new System.Drawing.Size(59, 23);
             this.ApplyBuff_Button.TabIndex = 23;
-            this.ApplyBuff_Button.Text = "Apply";
+            this.ApplyBuff_Button.Text = "应用";
             this.ApplyBuff_Button.UseVisualStyleBackColor = true;
             this.ApplyBuff_Button.Click += new System.EventHandler(this.ApplyBuff_Button_Click);
             // 
@@ -2342,7 +2342,7 @@ namespace CoreKeeperInventoryEditor
             this.World_TabPage.Name = "World_TabPage";
             this.World_TabPage.Size = new System.Drawing.Size(732, 423);
             this.World_TabPage.TabIndex = 4;
-            this.World_TabPage.Text = "World";
+            this.World_TabPage.Text = "世界";
             // 
             // WorldUtilities_GroupBox
             // 
@@ -2366,7 +2366,7 @@ namespace CoreKeeperInventoryEditor
             this.WorldUtilities_GroupBox.Size = new System.Drawing.Size(366, 147);
             this.WorldUtilities_GroupBox.TabIndex = 0;
             this.WorldUtilities_GroupBox.TabStop = false;
-            this.WorldUtilities_GroupBox.Text = "World Utilities";
+            this.WorldUtilities_GroupBox.Text = "世界工具";
             // 
             // RTRange_NumericUpDown
             // 
@@ -2398,7 +2398,7 @@ namespace CoreKeeperInventoryEditor
             this.RTRange_Button.Name = "RTRange_Button";
             this.RTRange_Button.Size = new System.Drawing.Size(50, 22);
             this.RTRange_Button.TabIndex = 0;
-            this.RTRange_Button.Text = "Range:";
+            this.RTRange_Button.Text = "范围：";
             this.RTRange_Button.UseVisualStyleBackColor = true;
             // 
             // RTDelay_NumericUpDown
@@ -2432,7 +2432,7 @@ namespace CoreKeeperInventoryEditor
             this.RTDelay_Button.Name = "RTDelay_Button";
             this.RTDelay_Button.Size = new System.Drawing.Size(71, 22);
             this.RTDelay_Button.TabIndex = 0;
-            this.RTDelay_Button.Text = "TP Delay:";
+            this.RTDelay_Button.Text = "传送延迟：";
             this.RTDelay_Button.UseVisualStyleBackColor = true;
             // 
             // RandomTeleport_Button
@@ -2442,7 +2442,7 @@ namespace CoreKeeperInventoryEditor
             this.RandomTeleport_Button.Name = "RandomTeleport_Button";
             this.RandomTeleport_Button.Size = new System.Drawing.Size(110, 23);
             this.RandomTeleport_Button.TabIndex = 41;
-            this.RandomTeleport_Button.Text = "Random Teleport";
+            this.RandomTeleport_Button.Text = "随机传送";
             this.RandomTeleport_Button.UseVisualStyleBackColor = true;
             this.RandomTeleport_Button.Click += new System.EventHandler(this.RandomTeleport_Button_Click);
             // 
@@ -2454,7 +2454,7 @@ namespace CoreKeeperInventoryEditor
             this.BruteForceTrash_CheckBox.Name = "BruteForceTrash_CheckBox";
             this.BruteForceTrash_CheckBox.Size = new System.Drawing.Size(81, 17);
             this.BruteForceTrash_CheckBox.TabIndex = 37;
-            this.BruteForceTrash_CheckBox.Text = "Brute Force";
+            this.BruteForceTrash_CheckBox.Text = "强制扫描";
             this.BruteForceTrash_CheckBox.UseVisualStyleBackColor = true;
             this.BruteForceTrash_CheckBox.CheckedChanged += new System.EventHandler(this.BruteForceTrash_CheckBox_CheckedChanged);
             // 
@@ -2466,7 +2466,7 @@ namespace CoreKeeperInventoryEditor
             this.TrashGroundItems_Label.Name = "TrashGroundItems_Label";
             this.TrashGroundItems_Label.Size = new System.Drawing.Size(167, 13);
             this.TrashGroundItems_Label.TabIndex = 0;
-            this.TrashGroundItems_Label.Text = "(Deletes all floating ground items) |";
+            this.TrashGroundItems_Label.Text = "（删除所有地面掉落物）|";
             // 
             // FishingPadding_NumericUpDown
             // 
@@ -2498,7 +2498,7 @@ namespace CoreKeeperInventoryEditor
             this.FishingPadding_Button.Name = "FishingPadding_Button";
             this.FishingPadding_Button.Size = new System.Drawing.Size(64, 22);
             this.FishingPadding_Button.TabIndex = 0;
-            this.FishingPadding_Button.Text = "Padding:";
+            this.FishingPadding_Button.Text = "偏移：";
             this.FishingPadding_Button.UseVisualStyleBackColor = true;
             // 
             // CastDelay_NumericUpDown
@@ -2531,7 +2531,7 @@ namespace CoreKeeperInventoryEditor
             this.CastDelay_Button.Name = "CastDelay_Button";
             this.CastDelay_Button.Size = new System.Drawing.Size(71, 22);
             this.CastDelay_Button.TabIndex = 0;
-            this.CastDelay_Button.Text = "Cast Delay:";
+            this.CastDelay_Button.Text = "抛竿延迟：";
             this.CastDelay_Button.UseVisualStyleBackColor = true;
             // 
             // TrashGroundItems_Button
@@ -2541,7 +2541,7 @@ namespace CoreKeeperInventoryEditor
             this.TrashGroundItems_Button.Name = "TrashGroundItems_Button";
             this.TrashGroundItems_Button.Size = new System.Drawing.Size(110, 23);
             this.TrashGroundItems_Button.TabIndex = 36;
-            this.TrashGroundItems_Button.Text = "Trash Ground Items";
+            this.TrashGroundItems_Button.Text = "清理地面物品";
             this.TrashGroundItems_Button.UseVisualStyleBackColor = true;
             this.TrashGroundItems_Button.Click += new System.EventHandler(this.TrashGroundItems_Button_Click);
             // 
@@ -2552,7 +2552,7 @@ namespace CoreKeeperInventoryEditor
             this.AutomaticFishing_Button.Name = "AutomaticFishing_Button";
             this.AutomaticFishing_Button.Size = new System.Drawing.Size(110, 23);
             this.AutomaticFishing_Button.TabIndex = 38;
-            this.AutomaticFishing_Button.Text = "Automatic Fishing";
+            this.AutomaticFishing_Button.Text = "自动钓鱼";
             this.AutomaticFishing_Button.UseVisualStyleBackColor = true;
             this.AutomaticFishing_Button.Click += new System.EventHandler(this.AutomaticFishing_Button_Click);
             // 
@@ -2583,7 +2583,7 @@ namespace CoreKeeperInventoryEditor
             this.MapRendering_GroupBox.Size = new System.Drawing.Size(366, 130);
             this.MapRendering_GroupBox.TabIndex = 0;
             this.MapRendering_GroupBox.TabStop = false;
-            this.MapRendering_GroupBox.Text = "Map Rendering";
+            this.MapRendering_GroupBox.Text = "地图渲染";
             // 
             // MapRendering_TextProgressBar
             // 
@@ -2606,7 +2606,7 @@ namespace CoreKeeperInventoryEditor
             this.PauseOperation_Button.Name = "PauseOperation_Button";
             this.PauseOperation_Button.Size = new System.Drawing.Size(110, 22);
             this.PauseOperation_Button.TabIndex = 16;
-            this.PauseOperation_Button.Text = "Pause Operation";
+            this.PauseOperation_Button.Text = "暂停操作";
             this.PauseOperation_Button.UseVisualStyleBackColor = true;
             this.PauseOperation_Button.Click += new System.EventHandler(this.PauseOperation_Button_Click);
             // 
@@ -2618,7 +2618,7 @@ namespace CoreKeeperInventoryEditor
             this.SaveEachRing_CheckBox.Name = "SaveEachRing_CheckBox";
             this.SaveEachRing_CheckBox.Size = new System.Drawing.Size(104, 17);
             this.SaveEachRing_CheckBox.TabIndex = 18;
-            this.SaveEachRing_CheckBox.Text = "Save Each Ring";
+            this.SaveEachRing_CheckBox.Text = "每环保存";
             this.SaveEachRing_CheckBox.UseVisualStyleBackColor = true;
             // 
             // StartRadius_Button
@@ -2629,7 +2629,7 @@ namespace CoreKeeperInventoryEditor
             this.StartRadius_Button.Name = "StartRadius_Button";
             this.StartRadius_Button.Size = new System.Drawing.Size(82, 22);
             this.StartRadius_Button.TabIndex = 0;
-            this.StartRadius_Button.Text = "Start Radius:";
+            this.StartRadius_Button.Text = "起始半径：";
             this.StartRadius_Button.UseVisualStyleBackColor = true;
             // 
             // StartRadius_NumericUpDown
@@ -2675,7 +2675,7 @@ namespace CoreKeeperInventoryEditor
             this.NextRingDelay_Button.Name = "NextRingDelay_Button";
             this.NextRingDelay_Button.Size = new System.Drawing.Size(54, 22);
             this.NextRingDelay_Button.TabIndex = 0;
-            this.NextRingDelay_Button.Text = "Delay:";
+            this.NextRingDelay_Button.Text = "延迟：";
             this.NextRingDelay_Button.UseVisualStyleBackColor = true;
             // 
             // RestoreDefaultRange_Button
@@ -2685,7 +2685,7 @@ namespace CoreKeeperInventoryEditor
             this.RestoreDefaultRange_Button.Name = "RestoreDefaultRange_Button";
             this.RestoreDefaultRange_Button.Size = new System.Drawing.Size(129, 23);
             this.RestoreDefaultRange_Button.TabIndex = 12;
-            this.RestoreDefaultRange_Button.Text = "Restore Default Range";
+            this.RestoreDefaultRange_Button.Text = "恢复默认范围";
             this.RestoreDefaultRange_Button.UseVisualStyleBackColor = true;
             this.RestoreDefaultRange_Button.Click += new System.EventHandler(this.RestoreDefaultRange_Button_Click);
             // 
@@ -2696,7 +2696,7 @@ namespace CoreKeeperInventoryEditor
             this.SetRevealRange_Button.Name = "SetRevealRange_Button";
             this.SetRevealRange_Button.Size = new System.Drawing.Size(110, 23);
             this.SetRevealRange_Button.TabIndex = 10;
-            this.SetRevealRange_Button.Text = "Set Reveal Range";
+            this.SetRevealRange_Button.Text = "设置揭示范围";
             this.SetRevealRange_Button.UseVisualStyleBackColor = true;
             this.SetRevealRange_Button.Click += new System.EventHandler(this.SetRevealRange_Button_Click);
             // 
@@ -2708,7 +2708,7 @@ namespace CoreKeeperInventoryEditor
             this.RenderRange_Button.Name = "RenderRange_Button";
             this.RenderRange_Button.Size = new System.Drawing.Size(54, 22);
             this.RenderRange_Button.TabIndex = 0;
-            this.RenderRange_Button.Text = "Range:";
+            this.RenderRange_Button.Text = "范围：";
             this.RenderRange_Button.UseVisualStyleBackColor = true;
             // 
             // RenderRange_NumericUpDown
@@ -2741,7 +2741,7 @@ namespace CoreKeeperInventoryEditor
             this.MaxRadius_Button.Name = "MaxRadius_Button";
             this.MaxRadius_Button.Size = new System.Drawing.Size(82, 22);
             this.MaxRadius_Button.TabIndex = 0;
-            this.MaxRadius_Button.Text = "Max Radius:";
+            this.MaxRadius_Button.Text = "最大半径：";
             this.MaxRadius_Button.UseVisualStyleBackColor = true;
             // 
             // MapRendering_ProgressBar
@@ -2782,7 +2782,7 @@ namespace CoreKeeperInventoryEditor
             this.GetMapRenderingAddresses_Button.Name = "GetMapRenderingAddresses_Button";
             this.GetMapRenderingAddresses_Button.Size = new System.Drawing.Size(92, 23);
             this.GetMapRenderingAddresses_Button.TabIndex = 9;
-            this.GetMapRenderingAddresses_Button.Text = "Get Addresses";
+            this.GetMapRenderingAddresses_Button.Text = "获取地址";
             this.GetMapRenderingAddresses_Button.UseVisualStyleBackColor = true;
             this.GetMapRenderingAddresses_Button.Click += new System.EventHandler(this.GetMapRenderingAddresses_Button_Click);
             // 
@@ -2795,7 +2795,7 @@ namespace CoreKeeperInventoryEditor
             this.MapRenderingAddresses_RichTextBox.ScrollBars = System.Windows.Forms.RichTextBoxScrollBars.None;
             this.MapRenderingAddresses_RichTextBox.Size = new System.Drawing.Size(256, 21);
             this.MapRenderingAddresses_RichTextBox.TabIndex = 0;
-            this.MapRenderingAddresses_RichTextBox.Text = "Addresses Loaded: 0";
+            this.MapRenderingAddresses_RichTextBox.Text = "已加载地址：0";
             // 
             // AutoMapRenderer_Button
             // 
@@ -2804,7 +2804,7 @@ namespace CoreKeeperInventoryEditor
             this.AutoMapRenderer_Button.Name = "AutoMapRenderer_Button";
             this.AutoMapRenderer_Button.Size = new System.Drawing.Size(110, 22);
             this.AutoMapRenderer_Button.TabIndex = 13;
-            this.AutoMapRenderer_Button.Text = "Auto Map Renderer";
+            this.AutoMapRenderer_Button.Text = "自动地图渲染";
             this.AutoMapRenderer_Button.UseVisualStyleBackColor = true;
             this.AutoMapRenderer_Button.Click += new System.EventHandler(this.AutoMapRenderer_Button_Click);
             // 
@@ -2815,7 +2815,7 @@ namespace CoreKeeperInventoryEditor
             this.CancelOperation_Button.Name = "CancelOperation_Button";
             this.CancelOperation_Button.Size = new System.Drawing.Size(110, 22);
             this.CancelOperation_Button.TabIndex = 1;
-            this.CancelOperation_Button.Text = "Cancel Operation";
+            this.CancelOperation_Button.Text = "取消操作";
             this.CancelOperation_Button.UseVisualStyleBackColor = true;
             this.CancelOperation_Button.Visible = false;
             this.CancelOperation_Button.Click += new System.EventHandler(this.CancelOperation_Button_Click);
@@ -2857,7 +2857,7 @@ namespace CoreKeeperInventoryEditor
             this.WorldInformation_GroupBox.Size = new System.Drawing.Size(342, 195);
             this.WorldInformation_GroupBox.TabIndex = 0;
             this.WorldInformation_GroupBox.TabStop = false;
-            this.WorldInformation_GroupBox.Text = "World Information";
+            this.WorldInformation_GroupBox.Text = "世界信息";
             this.WorldInformation_GroupBox.UseCompatibleTextRendering = true;
             // 
             // ColorSample_Button
@@ -2879,7 +2879,7 @@ namespace CoreKeeperInventoryEditor
             this.ChangeConsoleForeColor_Button.Name = "ChangeConsoleForeColor_Button";
             this.ChangeConsoleForeColor_Button.Size = new System.Drawing.Size(62, 52);
             this.ChangeConsoleForeColor_Button.TabIndex = 23;
-            this.ChangeConsoleForeColor_Button.Text = "Change Console ForeColor";
+            this.ChangeConsoleForeColor_Button.Text = "修改控制台前景色";
             this.ChangeConsoleForeColor_Button.UseVisualStyleBackColor = true;
             this.ChangeConsoleForeColor_Button.Click += new System.EventHandler(this.ChangeConsoleForeColor_Button_Click);
             // 
@@ -2910,19 +2910,19 @@ namespace CoreKeeperInventoryEditor
             this.WorldDifficulty_ComboBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(49)))), ((int)(((byte)(51)))), ((int)(((byte)(56)))));
             this.WorldDifficulty_ComboBox.FormattingEnabled = true;
             this.WorldDifficulty_ComboBox.Items.AddRange(new object[] {
-            "Standard",
-            "Hard",
-            "Creative",
-            "Hard Creative",
-            "Casual",
-            "Hard Casual",
-            "Creative Casual",
-            "Hard Creative Casual"});
+            "标准",
+            "困难",
+            "创造",
+            "困难创造",
+            "休闲",
+            "困难休闲",
+            "创造休闲",
+            "困难创造休闲"});
             this.WorldDifficulty_ComboBox.Location = new System.Drawing.Point(108, 49);
             this.WorldDifficulty_ComboBox.Name = "WorldDifficulty_ComboBox";
             this.WorldDifficulty_ComboBox.Size = new System.Drawing.Size(163, 21);
             this.WorldDifficulty_ComboBox.TabIndex = 22;
-            this.WorldDifficulty_ComboBox.Text = "Standard";
+            this.WorldDifficulty_ComboBox.Text = "标准";
             this.WorldDifficulty_ComboBox.DrawItem += new System.Windows.Forms.DrawItemEventHandler(this.WorldDifficulty_ComboBox_DrawItem);
             this.WorldDifficulty_ComboBox.DropDownClosed += new System.EventHandler(this.WorldDifficulty_ComboBox_DropDownClosed);
             // 
@@ -2958,7 +2958,7 @@ namespace CoreKeeperInventoryEditor
             this.ChangeIcon_Button.Name = "ChangeIcon_Button";
             this.ChangeIcon_Button.Size = new System.Drawing.Size(99, 23);
             this.ChangeIcon_Button.TabIndex = 26;
-            this.ChangeIcon_Button.Text = "Change Icon";
+            this.ChangeIcon_Button.Text = "修改图标";
             this.ChangeIcon_Button.UseVisualStyleBackColor = true;
             this.ChangeIcon_Button.Click += new System.EventHandler(this.ChangeIcon_Button_Click);
             // 
@@ -2969,7 +2969,7 @@ namespace CoreKeeperInventoryEditor
             this.ChangeSeed_Button.Name = "ChangeSeed_Button";
             this.ChangeSeed_Button.Size = new System.Drawing.Size(99, 23);
             this.ChangeSeed_Button.TabIndex = 24;
-            this.ChangeSeed_Button.Text = "Change Seed";
+            this.ChangeSeed_Button.Text = "修改种子";
             this.ChangeSeed_Button.UseVisualStyleBackColor = true;
             this.ChangeSeed_Button.Click += new System.EventHandler(this.ChangeSeed_Button_Click);
             // 
@@ -3024,7 +3024,7 @@ namespace CoreKeeperInventoryEditor
             this.CrystalThree_Label.Name = "CrystalThree_Label";
             this.CrystalThree_Label.Size = new System.Drawing.Size(38, 13);
             this.CrystalThree_Label.TabIndex = 0;
-            this.CrystalThree_Label.Text = "Three:";
+            this.CrystalThree_Label.Text = "三：";
             // 
             // CrystalTwo_Label
             // 
@@ -3034,7 +3034,7 @@ namespace CoreKeeperInventoryEditor
             this.CrystalTwo_Label.Name = "CrystalTwo_Label";
             this.CrystalTwo_Label.Size = new System.Drawing.Size(31, 13);
             this.CrystalTwo_Label.TabIndex = 0;
-            this.CrystalTwo_Label.Text = "Two:";
+            this.CrystalTwo_Label.Text = "二：";
             // 
             // CrystalOne_Label
             // 
@@ -3044,7 +3044,7 @@ namespace CoreKeeperInventoryEditor
             this.CrystalOne_Label.Name = "CrystalOne_Label";
             this.CrystalOne_Label.Size = new System.Drawing.Size(30, 13);
             this.CrystalOne_Label.TabIndex = 0;
-            this.CrystalOne_Label.Text = "One:";
+            this.CrystalOne_Label.Text = "一：";
             // 
             // CrystalOne_NumericUpDown
             // 
@@ -3070,7 +3070,7 @@ namespace CoreKeeperInventoryEditor
             this.ChangeCrystals_Button.Name = "ChangeCrystals_Button";
             this.ChangeCrystals_Button.Size = new System.Drawing.Size(99, 23);
             this.ChangeCrystals_Button.TabIndex = 32;
-            this.ChangeCrystals_Button.Text = "Change Crystals";
+            this.ChangeCrystals_Button.Text = "修改水晶";
             this.ChangeCrystals_Button.UseVisualStyleBackColor = true;
             this.ChangeCrystals_Button.Click += new System.EventHandler(this.ChangeCrystals_Button_Click);
             // 
@@ -3099,7 +3099,7 @@ namespace CoreKeeperInventoryEditor
             this.Day_Label.Name = "Day_Label";
             this.Day_Label.Size = new System.Drawing.Size(29, 13);
             this.Day_Label.TabIndex = 0;
-            this.Day_Label.Text = "Day:";
+            this.Day_Label.Text = "日：";
             // 
             // Month_NumericUpDown
             // 
@@ -3131,7 +3131,7 @@ namespace CoreKeeperInventoryEditor
             this.Month_Label.Name = "Month_Label";
             this.Month_Label.Size = new System.Drawing.Size(40, 13);
             this.Month_Label.TabIndex = 0;
-            this.Month_Label.Text = "Month:";
+            this.Month_Label.Text = "月：";
             // 
             // Year_NumericUpDown
             // 
@@ -3158,7 +3158,7 @@ namespace CoreKeeperInventoryEditor
             this.Year_Label.Name = "Year_Label";
             this.Year_Label.Size = new System.Drawing.Size(32, 13);
             this.Year_Label.TabIndex = 0;
-            this.Year_Label.Text = "Year:";
+            this.Year_Label.Text = "年：";
             // 
             // ChangeDate_Button
             // 
@@ -3167,7 +3167,7 @@ namespace CoreKeeperInventoryEditor
             this.ChangeDate_Button.Name = "ChangeDate_Button";
             this.ChangeDate_Button.Size = new System.Drawing.Size(99, 23);
             this.ChangeDate_Button.TabIndex = 28;
-            this.ChangeDate_Button.Text = "Change Date";
+            this.ChangeDate_Button.Text = "修改日期";
             this.ChangeDate_Button.UseVisualStyleBackColor = true;
             this.ChangeDate_Button.Click += new System.EventHandler(this.ChangeDate_Button_Click);
             // 
@@ -3179,7 +3179,7 @@ namespace CoreKeeperInventoryEditor
             this.WorldInformation_Label.Name = "WorldInformation_Label";
             this.WorldInformation_Label.Size = new System.Drawing.Size(69, 13);
             this.WorldInformation_Label.TabIndex = 0;
-            this.WorldInformation_Label.Text = "World Name:";
+            this.WorldInformation_Label.Text = "世界名称：";
             // 
             // WorldInformation_TextBox
             // 
@@ -3196,7 +3196,7 @@ namespace CoreKeeperInventoryEditor
             this.GetWorldInformation_Button.Name = "GetWorldInformation_Button";
             this.GetWorldInformation_Button.Size = new System.Drawing.Size(99, 23);
             this.GetWorldInformation_Button.TabIndex = 19;
-            this.GetWorldInformation_Button.Text = "Get Information";
+            this.GetWorldInformation_Button.Text = "获取信息";
             this.GetWorldInformation_Button.UseVisualStyleBackColor = true;
             this.GetWorldInformation_Button.Click += new System.EventHandler(this.GetWorldInformation_Button_Click);
             // 
@@ -3207,7 +3207,7 @@ namespace CoreKeeperInventoryEditor
             this.ChangeDifficulty_Button.Name = "ChangeDifficulty_Button";
             this.ChangeDifficulty_Button.Size = new System.Drawing.Size(99, 23);
             this.ChangeDifficulty_Button.TabIndex = 21;
-            this.ChangeDifficulty_Button.Text = "Change Difficulty";
+            this.ChangeDifficulty_Button.Text = "修改难度";
             this.ChangeDifficulty_Button.UseVisualStyleBackColor = true;
             this.ChangeDifficulty_Button.Click += new System.EventHandler(this.ChangeDifficulty_Button_Click);
             // 
@@ -3269,14 +3269,14 @@ namespace CoreKeeperInventoryEditor
             // Header_Column
             // 
             this.Header_Column.FillWeight = 70F;
-            this.Header_Column.HeaderText = "Header";
+            this.Header_Column.HeaderText = "字段";
             this.Header_Column.Name = "Header_Column";
             this.Header_Column.ReadOnly = true;
             // 
             // Information_Column
             // 
             this.Information_Column.FillWeight = 149.2386F;
-            this.Information_Column.HeaderText = "Information";
+            this.Information_Column.HeaderText = "信息";
             this.Information_Column.Name = "Information_Column";
             this.Information_Column.ReadOnly = true;
             // 
@@ -3302,7 +3302,7 @@ namespace CoreKeeperInventoryEditor
             this.TeleportPlayer_GroupBox.Size = new System.Drawing.Size(366, 123);
             this.TeleportPlayer_GroupBox.TabIndex = 0;
             this.TeleportPlayer_GroupBox.TabStop = false;
-            this.TeleportPlayer_GroupBox.Text = "Teleport Player";
+            this.TeleportPlayer_GroupBox.Text = "传送玩家";
             // 
             // MapTeleport_CheckBox
             // 
@@ -3312,7 +3312,7 @@ namespace CoreKeeperInventoryEditor
             this.MapTeleport_CheckBox.Name = "MapTeleport_CheckBox";
             this.MapTeleport_CheckBox.Size = new System.Drawing.Size(89, 17);
             this.MapTeleport_CheckBox.TabIndex = 7;
-            this.MapTeleport_CheckBox.Text = "Map Teleport";
+            this.MapTeleport_CheckBox.Text = "地图传送";
             this.MapTeleport_CheckBox.UseVisualStyleBackColor = true;
             this.MapTeleport_CheckBox.CheckedChanged += new System.EventHandler(this.MapTeleport_CheckBox_CheckedChanged);
             // 
@@ -3324,7 +3324,7 @@ namespace CoreKeeperInventoryEditor
             this.MapTeleport_Label.Name = "MapTeleport_Label";
             this.MapTeleport_Label.Size = new System.Drawing.Size(267, 13);
             this.MapTeleport_Label.TabIndex = 0;
-            this.MapTeleport_Label.Text = "- Teleport to any position using left click within the map.";
+            this.MapTeleport_Label.Text = "- 在地图内左键点击任意位置传送。";
             // 
             // TeleportPlayerHelp_Button
             // 
@@ -3333,7 +3333,7 @@ namespace CoreKeeperInventoryEditor
             this.TeleportPlayerHelp_Button.Name = "TeleportPlayerHelp_Button";
             this.TeleportPlayerHelp_Button.Size = new System.Drawing.Size(38, 23);
             this.TeleportPlayerHelp_Button.TabIndex = 3;
-            this.TeleportPlayerHelp_Button.Text = "Help";
+            this.TeleportPlayerHelp_Button.Text = "帮助";
             this.TeleportPlayerHelp_Button.UseVisualStyleBackColor = true;
             this.TeleportPlayerHelp_Button.Click += new System.EventHandler(this.TeleportPlayerHelp_Button_Click);
             // 
@@ -3345,7 +3345,7 @@ namespace CoreKeeperInventoryEditor
             this.BruteForceTP_Label.Name = "BruteForceTP_Label";
             this.BruteForceTP_Label.Size = new System.Drawing.Size(252, 13);
             this.BruteForceTP_Label.TabIndex = 0;
-            this.BruteForceTP_Label.Text = "- Test all positions instead of filtered when scanning.";
+            this.BruteForceTP_Label.Text = "- 扫描时测试全部位置，不只用过滤结果。";
             // 
             // BruteForceTP_CheckBox
             // 
@@ -3355,7 +3355,7 @@ namespace CoreKeeperInventoryEditor
             this.BruteForceTP_CheckBox.Name = "BruteForceTP_CheckBox";
             this.BruteForceTP_CheckBox.Size = new System.Drawing.Size(81, 17);
             this.BruteForceTP_CheckBox.TabIndex = 8;
-            this.BruteForceTP_CheckBox.Text = "Brute Force";
+            this.BruteForceTP_CheckBox.Text = "强制扫描";
             this.BruteForceTP_CheckBox.UseVisualStyleBackColor = true;
             this.BruteForceTP_CheckBox.CheckedChanged += new System.EventHandler(this.BruteForceTP_CheckBox_CheckedChanged);
             // 
@@ -3367,7 +3367,7 @@ namespace CoreKeeperInventoryEditor
             this.Y_Button.Name = "Y_Button";
             this.Y_Button.Size = new System.Drawing.Size(27, 22);
             this.Y_Button.TabIndex = 0;
-            this.Y_Button.Text = "Y:";
+            this.Y_Button.Text = "Y：";
             this.Y_Button.UseVisualStyleBackColor = true;
             // 
             // X_Button
@@ -3378,7 +3378,7 @@ namespace CoreKeeperInventoryEditor
             this.X_Button.Name = "X_Button";
             this.X_Button.Size = new System.Drawing.Size(27, 22);
             this.X_Button.TabIndex = 0;
-            this.X_Button.Text = "X:";
+            this.X_Button.Text = "X：";
             this.X_Button.UseVisualStyleBackColor = true;
             // 
             // TeleportY_NumericUpDown
@@ -3415,7 +3415,7 @@ namespace CoreKeeperInventoryEditor
             this.GetTeleportAddresses_Button.Name = "GetTeleportAddresses_Button";
             this.GetTeleportAddresses_Button.Size = new System.Drawing.Size(92, 23);
             this.GetTeleportAddresses_Button.TabIndex = 1;
-            this.GetTeleportAddresses_Button.Text = "Get Addresses";
+            this.GetTeleportAddresses_Button.Text = "获取地址";
             this.GetTeleportAddresses_Button.UseVisualStyleBackColor = true;
             this.GetTeleportAddresses_Button.Click += new System.EventHandler(this.GetTeleportAddresses_Button_Click);
             // 
@@ -3428,7 +3428,7 @@ namespace CoreKeeperInventoryEditor
             this.TeleportPlayerAddresses_RichTextBox.ScrollBars = System.Windows.Forms.RichTextBoxScrollBars.None;
             this.TeleportPlayerAddresses_RichTextBox.Size = new System.Drawing.Size(221, 21);
             this.TeleportPlayerAddresses_RichTextBox.TabIndex = 26;
-            this.TeleportPlayerAddresses_RichTextBox.Text = "Addresses Loaded: 0";
+            this.TeleportPlayerAddresses_RichTextBox.Text = "已加载地址：0";
             // 
             // TeleportX_NumericUpDown
             // 
@@ -3455,7 +3455,7 @@ namespace CoreKeeperInventoryEditor
             this.TeleportXY_Button.Name = "TeleportXY_Button";
             this.TeleportXY_Button.Size = new System.Drawing.Size(92, 23);
             this.TeleportXY_Button.TabIndex = 4;
-            this.TeleportXY_Button.Text = "Teleport XY";
+            this.TeleportXY_Button.Text = "传送到 XY";
             this.TeleportXY_Button.UseVisualStyleBackColor = true;
             this.TeleportXY_Button.Click += new System.EventHandler(this.TeleportXY_Button_Click);
             // 
@@ -3471,7 +3471,7 @@ namespace CoreKeeperInventoryEditor
             this.Chat_TabPage.Name = "Chat_TabPage";
             this.Chat_TabPage.Size = new System.Drawing.Size(732, 423);
             this.Chat_TabPage.TabIndex = 2;
-            this.Chat_TabPage.Text = "Chat";
+            this.Chat_TabPage.Text = "聊天";
             // 
             // ChatCommandsOptions_GroupBox
             // 
@@ -3487,7 +3487,7 @@ namespace CoreKeeperInventoryEditor
             this.ChatCommandsOptions_GroupBox.Size = new System.Drawing.Size(133, 111);
             this.ChatCommandsOptions_GroupBox.TabIndex = 0;
             this.ChatCommandsOptions_GroupBox.TabStop = false;
-            this.ChatCommandsOptions_GroupBox.Text = "Options";
+            this.ChatCommandsOptions_GroupBox.Text = "选项";
             // 
             // EnableChatCommands_Button
             // 
@@ -3496,7 +3496,7 @@ namespace CoreKeeperInventoryEditor
             this.EnableChatCommands_Button.Name = "EnableChatCommands_Button";
             this.EnableChatCommands_Button.Size = new System.Drawing.Size(121, 23);
             this.EnableChatCommands_Button.TabIndex = 5;
-            this.EnableChatCommands_Button.Text = "Enable";
+            this.EnableChatCommands_Button.Text = "启用";
             this.EnableChatCommands_Button.UseVisualStyleBackColor = true;
             this.EnableChatCommands_Button.Click += new System.EventHandler(this.EnableChatCommands_Button_Click);
             // 
@@ -3531,7 +3531,7 @@ namespace CoreKeeperInventoryEditor
             this.Custom_RadioButton.Name = "Custom_RadioButton";
             this.Custom_RadioButton.Size = new System.Drawing.Size(63, 17);
             this.Custom_RadioButton.TabIndex = 3;
-            this.Custom_RadioButton.Text = "Custom:";
+            this.Custom_RadioButton.Text = "自定义：";
             this.Custom_RadioButton.UseVisualStyleBackColor = true;
             this.Custom_RadioButton.CheckedChanged += new System.EventHandler(this.Custom_RadioButton_CheckedChanged);
             // 
@@ -3543,7 +3543,7 @@ namespace CoreKeeperInventoryEditor
             this.AddToEmptySlots_RadioButton.Name = "AddToEmptySlots_RadioButton";
             this.AddToEmptySlots_RadioButton.Size = new System.Drawing.Size(118, 17);
             this.AddToEmptySlots_RadioButton.TabIndex = 2;
-            this.AddToEmptySlots_RadioButton.Text = "Add To Empty Slots";
+            this.AddToEmptySlots_RadioButton.Text = "添加到空槽位";
             this.AddToEmptySlots_RadioButton.UseVisualStyleBackColor = true;
             // 
             // OverwriteSlotOne_RadioButton
@@ -3556,7 +3556,7 @@ namespace CoreKeeperInventoryEditor
             this.OverwriteSlotOne_RadioButton.Size = new System.Drawing.Size(114, 17);
             this.OverwriteSlotOne_RadioButton.TabIndex = 1;
             this.OverwriteSlotOne_RadioButton.TabStop = true;
-            this.OverwriteSlotOne_RadioButton.Text = "Overwrite Slot One";
+            this.OverwriteSlotOne_RadioButton.Text = "覆盖槽位 1";
             this.OverwriteSlotOne_RadioButton.UseVisualStyleBackColor = true;
             // 
             // ChatCommandsLog_GroupBox
@@ -3586,7 +3586,7 @@ namespace CoreKeeperInventoryEditor
             this.UseOverlay_CheckBox.Name = "UseOverlay_CheckBox";
             this.UseOverlay_CheckBox.Size = new System.Drawing.Size(69, 19);
             this.UseOverlay_CheckBox.TabIndex = 6;
-            this.UseOverlay_CheckBox.Text = "Use Overlay";
+            this.UseOverlay_CheckBox.Text = "使用覆盖层";
             this.UseOverlay_CheckBox.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.UseOverlay_CheckBox.UseVisualStyleBackColor = false;
             // 
@@ -3600,7 +3600,7 @@ namespace CoreKeeperInventoryEditor
             this.ChatCommands_RichTextBox.ScrollBars = System.Windows.Forms.RichTextBoxScrollBars.ForcedVertical;
             this.ChatCommands_RichTextBox.Size = new System.Drawing.Size(366, 129);
             this.ChatCommands_RichTextBox.TabIndex = 0;
-            this.ChatCommands_RichTextBox.Text = "Any captured chat messages will appear here.\n------------------------------------" +
+            this.ChatCommands_RichTextBox.Text = "捕获到的聊天消息会显示在这里。\n------------------------------------" +
     "------------------------------------------------------------------------------\n";
             // 
             // ChatCommands_GroupBox
@@ -3613,7 +3613,7 @@ namespace CoreKeeperInventoryEditor
             this.ChatCommands_GroupBox.Size = new System.Drawing.Size(236, 111);
             this.ChatCommands_GroupBox.TabIndex = 0;
             this.ChatCommands_GroupBox.TabStop = false;
-            this.ChatCommands_GroupBox.Text = "Chat Commands";
+            this.ChatCommands_GroupBox.Text = "聊天命令";
             // 
             // ChatCommands_Label
             // 
@@ -3643,7 +3643,7 @@ namespace CoreKeeperInventoryEditor
             this.Settings_TabPage.Name = "Settings_TabPage";
             this.Settings_TabPage.Size = new System.Drawing.Size(732, 423);
             this.Settings_TabPage.TabIndex = 5;
-            this.Settings_TabPage.Text = "Settings";
+            this.Settings_TabPage.Text = "设置";
             // 
             // DefaultControls_GroupBox
             // 
@@ -3666,7 +3666,7 @@ namespace CoreKeeperInventoryEditor
             this.DefaultControls_Label.Name = "DefaultControls_Label";
             this.DefaultControls_Label.Size = new System.Drawing.Size(85, 13);
             this.DefaultControls_Label.TabIndex = 0;
-            this.DefaultControls_Label.Text = "Default Controls:";
+            this.DefaultControls_Label.Text = "默认控制：";
             // 
             // ResetControls_Button
             // 
@@ -3676,7 +3676,7 @@ namespace CoreKeeperInventoryEditor
             this.ResetControls_Button.Name = "ResetControls_Button";
             this.ResetControls_Button.Size = new System.Drawing.Size(84, 21);
             this.ResetControls_Button.TabIndex = 13;
-            this.ResetControls_Button.Text = "Reset Controls";
+            this.ResetControls_Button.Text = "重置控制";
             this.ResetControls_Button.UseVisualStyleBackColor = false;
             this.ResetControls_Button.Click += new System.EventHandler(this.ResetControls_Button_Click);
             // 
@@ -3692,7 +3692,7 @@ namespace CoreKeeperInventoryEditor
             this.ProcessOptions_GroupBox.Size = new System.Drawing.Size(105, 81);
             this.ProcessOptions_GroupBox.TabIndex = 0;
             this.ProcessOptions_GroupBox.TabStop = false;
-            this.ProcessOptions_GroupBox.Text = "Process Options";
+            this.ProcessOptions_GroupBox.Text = "进程选项";
             // 
             // AppPriority_Label
             // 
@@ -3703,7 +3703,7 @@ namespace CoreKeeperInventoryEditor
             this.AppPriority_Label.Name = "AppPriority_Label";
             this.AppPriority_Label.Size = new System.Drawing.Size(63, 13);
             this.AppPriority_Label.TabIndex = 0;
-            this.AppPriority_Label.Text = "App Priority:";
+            this.AppPriority_Label.Text = "应用优先级：";
             // 
             // AlwaysOnTop_CheckBox
             // 
@@ -3716,7 +3716,7 @@ namespace CoreKeeperInventoryEditor
             this.AlwaysOnTop_CheckBox.Name = "AlwaysOnTop_CheckBox";
             this.AlwaysOnTop_CheckBox.Size = new System.Drawing.Size(92, 17);
             this.AlwaysOnTop_CheckBox.TabIndex = 12;
-            this.AlwaysOnTop_CheckBox.Text = "Always on top";
+            this.AlwaysOnTop_CheckBox.Text = "窗口置顶";
             this.AlwaysOnTop_CheckBox.UseVisualStyleBackColor = false;
             this.AlwaysOnTop_CheckBox.CheckedChanged += new System.EventHandler(this.AlwaysOnTop_CheckBox_CheckedChanged);
             // 
@@ -3763,7 +3763,7 @@ namespace CoreKeeperInventoryEditor
             this.UITheme_GroupBox.Size = new System.Drawing.Size(368, 136);
             this.UITheme_GroupBox.TabIndex = 0;
             this.UITheme_GroupBox.TabStop = false;
-            this.UITheme_GroupBox.Text = "UI Theme";
+            this.UITheme_GroupBox.Text = "界面主题";
             // 
             // UISettings_Label
             // 
@@ -3774,7 +3774,7 @@ namespace CoreKeeperInventoryEditor
             this.UISettings_Label.Name = "UISettings_Label";
             this.UISettings_Label.Size = new System.Drawing.Size(48, 13);
             this.UISettings_Label.TabIndex = 0;
-            this.UISettings_Label.Text = "Settings:";
+            this.UISettings_Label.Text = "设置：";
             // 
             // RoundedCorners_Label
             // 
@@ -3785,7 +3785,7 @@ namespace CoreKeeperInventoryEditor
             this.RoundedCorners_Label.Name = "RoundedCorners_Label";
             this.RoundedCorners_Label.Size = new System.Drawing.Size(93, 13);
             this.RoundedCorners_Label.TabIndex = 0;
-            this.RoundedCorners_Label.Text = "Rounded Corners:";
+            this.RoundedCorners_Label.Text = "圆角：";
             // 
             // BottomRightCorner_CheckBox
             // 
@@ -3798,7 +3798,7 @@ namespace CoreKeeperInventoryEditor
             this.BottomRightCorner_CheckBox.Name = "BottomRightCorner_CheckBox";
             this.BottomRightCorner_CheckBox.Size = new System.Drawing.Size(87, 17);
             this.BottomRightCorner_CheckBox.TabIndex = 5;
-            this.BottomRightCorner_CheckBox.Text = "Bottom Right";
+            this.BottomRightCorner_CheckBox.Text = "右下";
             this.BottomRightCorner_CheckBox.UseVisualStyleBackColor = false;
             this.BottomRightCorner_CheckBox.CheckedChanged += new System.EventHandler(this.UpdateUITheme);
             // 
@@ -3811,7 +3811,7 @@ namespace CoreKeeperInventoryEditor
             this.TitleBarHeight_Label.Name = "TitleBarHeight_Label";
             this.TitleBarHeight_Label.Size = new System.Drawing.Size(83, 13);
             this.TitleBarHeight_Label.TabIndex = 0;
-            this.TitleBarHeight_Label.Text = "Title Bar Height:";
+            this.TitleBarHeight_Label.Text = "标题栏高度：";
             // 
             // FormOpacity_TrackBar
             // 
@@ -3836,7 +3836,7 @@ namespace CoreKeeperInventoryEditor
             this.CornerRadius_Label.Name = "CornerRadius_Label";
             this.CornerRadius_Label.Size = new System.Drawing.Size(77, 13);
             this.CornerRadius_Label.TabIndex = 0;
-            this.CornerRadius_Label.Text = "Corner Radius:";
+            this.CornerRadius_Label.Text = "圆角半径：";
             // 
             // FormOpacity_Label
             // 
@@ -3847,7 +3847,7 @@ namespace CoreKeeperInventoryEditor
             this.FormOpacity_Label.Name = "FormOpacity_Label";
             this.FormOpacity_Label.Size = new System.Drawing.Size(107, 13);
             this.FormOpacity_Label.TabIndex = 0;
-            this.FormOpacity_Label.Text = "Form Opacity: [100%]";
+            this.FormOpacity_Label.Text = "窗口透明度：[100%]";
             // 
             // CornerRadius_NumericUpDown
             // 
@@ -3878,7 +3878,7 @@ namespace CoreKeeperInventoryEditor
             this.TopLeftCorner_CheckBox.Name = "TopLeftCorner_CheckBox";
             this.TopLeftCorner_CheckBox.Size = new System.Drawing.Size(66, 17);
             this.TopLeftCorner_CheckBox.TabIndex = 2;
-            this.TopLeftCorner_CheckBox.Text = "Top Left";
+            this.TopLeftCorner_CheckBox.Text = "左上";
             this.TopLeftCorner_CheckBox.UseVisualStyleBackColor = false;
             this.TopLeftCorner_CheckBox.CheckedChanged += new System.EventHandler(this.UpdateUITheme);
             // 
@@ -3891,7 +3891,7 @@ namespace CoreKeeperInventoryEditor
             this.BorderSize_Label.Name = "BorderSize_Label";
             this.BorderSize_Label.Size = new System.Drawing.Size(64, 13);
             this.BorderSize_Label.TabIndex = 0;
-            this.BorderSize_Label.Text = "Border Size:";
+            this.BorderSize_Label.Text = "边框大小：";
             // 
             // BottomLeftCorner_CheckBox
             // 
@@ -3904,7 +3904,7 @@ namespace CoreKeeperInventoryEditor
             this.BottomLeftCorner_CheckBox.Name = "BottomLeftCorner_CheckBox";
             this.BottomLeftCorner_CheckBox.Size = new System.Drawing.Size(80, 17);
             this.BottomLeftCorner_CheckBox.TabIndex = 4;
-            this.BottomLeftCorner_CheckBox.Text = "Bottom Left";
+            this.BottomLeftCorner_CheckBox.Text = "左下";
             this.BottomLeftCorner_CheckBox.UseVisualStyleBackColor = false;
             this.BottomLeftCorner_CheckBox.CheckedChanged += new System.EventHandler(this.UpdateUITheme);
             // 
@@ -3932,7 +3932,7 @@ namespace CoreKeeperInventoryEditor
             this.TopRightCorner_CheckBox.Name = "TopRightCorner_CheckBox";
             this.TopRightCorner_CheckBox.Size = new System.Drawing.Size(73, 17);
             this.TopRightCorner_CheckBox.TabIndex = 3;
-            this.TopRightCorner_CheckBox.Text = "Top Right";
+            this.TopRightCorner_CheckBox.Text = "右上";
             this.TopRightCorner_CheckBox.UseVisualStyleBackColor = false;
             this.TopRightCorner_CheckBox.CheckedChanged += new System.EventHandler(this.UpdateUITheme);
             // 
@@ -3965,7 +3965,7 @@ namespace CoreKeeperInventoryEditor
             this.DarkMode_CheckBox.Name = "DarkMode_CheckBox";
             this.DarkMode_CheckBox.Size = new System.Drawing.Size(79, 17);
             this.DarkMode_CheckBox.TabIndex = 6;
-            this.DarkMode_CheckBox.Text = "Dark Mode";
+            this.DarkMode_CheckBox.Text = "深色模式";
             this.DarkMode_CheckBox.UseVisualStyleBackColor = false;
             this.DarkMode_CheckBox.CheckedChanged += new System.EventHandler(this.UpdateUITheme);
             // 
@@ -3980,7 +3980,7 @@ namespace CoreKeeperInventoryEditor
             this.ShowIcon_CheckBox.Name = "ShowIcon_CheckBox";
             this.ShowIcon_CheckBox.Size = new System.Drawing.Size(77, 17);
             this.ShowIcon_CheckBox.TabIndex = 7;
-            this.ShowIcon_CheckBox.Text = "Show Icon";
+            this.ShowIcon_CheckBox.Text = "显示图标";
             this.ShowIcon_CheckBox.UseVisualStyleBackColor = false;
             this.ShowIcon_CheckBox.CheckedChanged += new System.EventHandler(this.UpdateUITheme);
             // 
@@ -3991,7 +3991,7 @@ namespace CoreKeeperInventoryEditor
             this.ChangeSkin_TabPage.Name = "ChangeSkin_TabPage";
             this.ChangeSkin_TabPage.Size = new System.Drawing.Size(732, 423);
             this.ChangeSkin_TabPage.TabIndex = 3;
-            this.ChangeSkin_TabPage.Text = "GUI-Skin";
+            this.ChangeSkin_TabPage.Text = "界面皮肤";
             // 
             // MainForm
             // 

@@ -1,0 +1,7 @@
+AGENTS.md
+发行版/
+dosc/
+release/
+*.zip
+src/CoreKeeperInventoryEditor/bin/
+src/CoreKeeperInventoryEditor/obj/

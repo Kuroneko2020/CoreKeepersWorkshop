@@ -150,7 +150,7 @@ namespace CoreKeepersWorkshop
             this.Quantity_Button.Name = "Quantity_Button";
             this.Quantity_Button.Size = new System.Drawing.Size(60, 22);
             this.Quantity_Button.TabIndex = 0;
-            this.Quantity_Button.Text = "Quantity";
+            this.Quantity_Button.Text = "数量";
             this.Quantity_Button.UseVisualStyleBackColor = true;
             // 
             // Variation1_NumericUpDown
@@ -200,7 +200,7 @@ namespace CoreKeepersWorkshop
             this.RemoveItem_Button.Name = "RemoveItem_Button";
             this.RemoveItem_Button.Size = new System.Drawing.Size(104, 22);
             this.RemoveItem_Button.TabIndex = 7;
-            this.RemoveItem_Button.Text = "Remove Item";
+            this.RemoveItem_Button.Text = "移除物品";
             this.RemoveItem_Button.UseVisualStyleBackColor = true;
             this.RemoveItem_Button.Click += new System.EventHandler(this.RemoveItem_Button_Click);
             // 
@@ -210,7 +210,7 @@ namespace CoreKeepersWorkshop
             this.CookedFoodList_Button.Name = "CookedFoodList_Button";
             this.CookedFoodList_Button.Size = new System.Drawing.Size(230, 22);
             this.CookedFoodList_Button.TabIndex = 6;
-            this.CookedFoodList_Button.Text = "Cooked Food List";
+            this.CookedFoodList_Button.Text = "料理列表";
             this.CookedFoodList_Button.UseVisualStyleBackColor = true;
             this.CookedFoodList_Button.Click += new System.EventHandler(this.CookedFoodList_Button_Click);
             // 
@@ -224,7 +224,7 @@ namespace CoreKeepersWorkshop
             this.ItemID_Label.Name = "ItemID_Label";
             this.ItemID_Label.Size = new System.Drawing.Size(62, 17);
             this.ItemID_Label.TabIndex = 8;
-            this.ItemID_Label.Text = "Item ID [I]";
+            this.ItemID_Label.Text = "物品 ID [I]";
             this.ItemID_Label.Click += new System.EventHandler(this.ItemID_Label_Click);
             // 
             // Variation_Label
@@ -237,7 +237,7 @@ namespace CoreKeepersWorkshop
             this.Variation_Label.Name = "Variation_Label";
             this.Variation_Label.Size = new System.Drawing.Size(130, 17);
             this.Variation_Label.TabIndex = 9;
-            this.Variation_Label.Text = "Variation [Ingredients]";
+            this.Variation_Label.Text = "变体 [食材]";
             this.Variation_Label.Click += new System.EventHandler(this.Variation_Label_Click);
             // 
             // Slot1_PictureBox
@@ -282,7 +282,7 @@ namespace CoreKeepersWorkshop
             this.Item1_Label.Name = "Item1_Label";
             this.Item1_Label.Size = new System.Drawing.Size(35, 15);
             this.Item1_Label.TabIndex = 13;
-            this.Item1_Label.Text = "Item1";
+            this.Item1_Label.Text = "物品1";
             // 
             // Item2_Label
             // 
@@ -293,7 +293,7 @@ namespace CoreKeepersWorkshop
             this.Item2_Label.Name = "Item2_Label";
             this.Item2_Label.Size = new System.Drawing.Size(35, 15);
             this.Item2_Label.TabIndex = 14;
-            this.Item2_Label.Text = "Item2";
+            this.Item2_Label.Text = "物品2";
             // 
             // Item3_Label
             // 
@@ -304,7 +304,7 @@ namespace CoreKeepersWorkshop
             this.Item3_Label.Name = "Item3_Label";
             this.Item3_Label.Size = new System.Drawing.Size(35, 15);
             this.Item3_Label.TabIndex = 15;
-            this.Item3_Label.Text = "Item3";
+            this.Item3_Label.Text = "物品3";
             // 
             // ChangeRarity_Button
             // 
@@ -312,7 +312,7 @@ namespace CoreKeepersWorkshop
             this.ChangeRarity_Button.Name = "ChangeRarity_Button";
             this.ChangeRarity_Button.Size = new System.Drawing.Size(104, 22);
             this.ChangeRarity_Button.TabIndex = 5;
-            this.ChangeRarity_Button.Text = "Change Rarity";
+            this.ChangeRarity_Button.Text = "切换稀有度";
             this.ChangeRarity_Button.UseVisualStyleBackColor = true;
             this.ChangeRarity_Button.Click += new System.EventHandler(this.ChangeRarity_Button_Click);
             // 
@@ -322,7 +322,7 @@ namespace CoreKeepersWorkshop
             this.Done_Button.Name = "Done_Button";
             this.Done_Button.Size = new System.Drawing.Size(230, 22);
             this.Done_Button.TabIndex = 8;
-            this.Done_Button.Text = "Done";
+            this.Done_Button.Text = "完成";
             this.Done_Button.UseVisualStyleBackColor = true;
             this.Done_Button.Click += new System.EventHandler(this.Done_Button_Click);
             // 
@@ -344,7 +344,7 @@ namespace CoreKeepersWorkshop
             this.QuickQuantitySelector_GroupBox.Size = new System.Drawing.Size(230, 51);
             this.QuickQuantitySelector_GroupBox.TabIndex = 16;
             this.QuickQuantitySelector_GroupBox.TabStop = false;
-            this.QuickQuantitySelector_GroupBox.Text = "Quick Quantity Selector";
+            this.QuickQuantitySelector_GroupBox.Text = "快速数量选择";
             // 
             // CustomQuantity1_Button
             // 
@@ -533,7 +533,7 @@ namespace CoreKeepersWorkshop
             this.Skillset_Button.Name = "Skillset_Button";
             this.Skillset_Button.Size = new System.Drawing.Size(60, 22);
             this.Skillset_Button.TabIndex = 17;
-            this.Skillset_Button.Text = "Skillset";
+            this.Skillset_Button.Text = "技能组";
             this.Skillset_Button.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.Skillset_Button.UseVisualStyleBackColor = true;
             // 

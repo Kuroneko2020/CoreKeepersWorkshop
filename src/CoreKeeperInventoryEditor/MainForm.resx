@@ -265,7 +265,7 @@
 </value>
   </data>
   <data name="DevTools_Label.Text" xml:space="preserve">
-    <value>This section contains useful debugging tools for maintainers and devs.
+    <value>本区域包含供维护者和开发者使用的调试工具。
 --------------------------------------------------------------------------------------------------------------
 
 
@@ -283,13 +283,12 @@
     <value>True</value>
   </metadata>
   <data name="ChatCommands_Label.Text" xml:space="preserve">
-    <value>Chat commands allow you to use some features
-while in-game via the game chat. 
+    <value>聊天命令可通过游戏聊天使用部分功能。
 
-To start, type "/chat" in chat and send it. Then
-press the enable button to activate this feature.
+开始：在聊天中输入 "/chat" 并发送，
+然后点击“启用”按钮激活此功能。
 
-A list of commands will be shown when active.</value>
+启用后会显示命令列表。</value>
   </data>
   <data name="$this.Icon" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>

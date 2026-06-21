@@ -1,0 +1,23 @@
+[
+  {
+    "id": 9501,
+    "name": "Meaty Amber Pudding",
+    "zhName": "肉香琥珀布丁",
+    "zhStats": "+52 最大生命值，持续 5 分钟；+21 食物；+50 最大生命值",
+    "variation": 360650111
+  },
+  {
+    "id": 9576,
+    "name": "Epic Meaty Amber Pudding",
+    "zhName": "史诗肉香琥珀布丁",
+    "zhStats": "+78 最大生命值，持续 5 分钟；+32 食物；+50 最大生命值",
+    "variation": 360650111
+  },
+  {
+    "id": 9551,
+    "name": "Rare Meaty Amber Pudding",
+    "zhName": "稀有肉香琥珀布丁",
+    "zhStats": "+65 最大生命值，持续 5 分钟；+26 食物；+50 最大生命值",
+    "variation": 360650111
+  }
+]

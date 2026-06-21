@@ -56,7 +56,7 @@
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "TeleportAddressGuide";
-            this.Text = "How To Use --> Get Teleport Address";
+            this.Text = "使用说明 --> 获取传送地址";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.TeleportAddressGuide_FormClosing);
             this.Load += new System.EventHandler(this.TeleportAddressExplanation_Load);
             ((System.ComponentModel.ISupportInitialize)(this.Main_PictureBox)).EndInit();

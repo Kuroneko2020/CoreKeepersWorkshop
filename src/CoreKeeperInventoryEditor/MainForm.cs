@@ -66,6 +66,134 @@ namespace CoreKeeperInventoryEditor
         public int    useAddress         = 1;
         public bool   placeholdersActive = false;
         private bool  _initialized       = false;
+        private const string BuffIdsResourceName = "CoreKeepersWorkshop.Resources.BuffIDs.json";
+        private static readonly string[] WorldDifficultyEnglishNames =
+        {
+            "Standard",
+            "Hard",
+            "Creative",
+            "Hard Creative",
+            "Casual",
+            "Hard Casual",
+            "Creative Casual",
+            "Hard Creative Casual",
+        };
+        private static readonly IReadOnlyDictionary<string, string> WorldInformationLabels = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            { "Address:", "地址：" },
+            { "Name:", "名称：" },
+            { "GUID:", "GUID：" },
+            { "seedString:", "种子字符串：" },
+            { "Seed:", "种子：" },
+            { "Crystals:", "已激活水晶：" },
+            { "Year:", "年份：" },
+            { "Month:", "月份：" },
+            { "Day:", "日期：" },
+            { "iconIndex:", "图标索引：" },
+            { "Mode:", "模式：" },
+            { "bossesKilled:", "已击败 Boss：" },
+            { "generationType:", "生成类型：" },
+            { "generationSettings:", "生成设置：" },
+            { "nextNewContentBundle:", "下个新内容包：" },
+            { "activatedContentBundles:", "已激活内容包：" },
+        };
+
+        private static bool IsWorldDifficultyModeIndex(int mode)
+        {
+            return mode >= 0 && mode < WorldDifficultyEnglishNames.Length;
+        }
+
+        private static string GetWorldDifficultyEnglishName(int mode)
+        {
+            return IsWorldDifficultyModeIndex(mode) ? WorldDifficultyEnglishNames[mode] : "Unknown";
+        }
+
+        private static int GetWorldDifficultyModeIndex(string modeText)
+        {
+            if (string.IsNullOrWhiteSpace(modeText))
+                return -1;
+
+            string normalizedModeText = modeText.Trim();
+            for (int i = 0; i < WorldDifficultyEnglishNames.Length; i++)
+            {
+                if (string.Equals(normalizedModeText, WorldDifficultyEnglishNames[i], StringComparison.Ordinal))
+                    return i;
+            }
+
+            string[] modeParts = normalizedModeText.Split(new[] { " - " }, StringSplitOptions.None);
+            int mode;
+            if (modeParts.Length > 1 && int.TryParse(modeParts[modeParts.Length - 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out mode) && IsWorldDifficultyModeIndex(mode))
+                return mode;
+
+            return -1;
+        }
+
+        private void AddWorldInformationRow(string key, object value)
+        {
+            int rowIndex = WorldInformation_DataGridView.Rows.Add(GetWorldInformationDisplayLabel(key), value);
+            WorldInformation_DataGridView.Rows[rowIndex].Tag = key;
+        }
+
+        private static string GetWorldInformationDisplayLabel(string key)
+        {
+            string displayLabel;
+            return WorldInformationLabels.TryGetValue(key, out displayLabel) ? displayLabel : key;
+        }
+
+        private static string GetWorldInformationRowKey(DataGridViewRow row)
+        {
+            return row?.Tag as string ?? row?.Cells[0].Value?.ToString();
+        }
+
+        private DataGridViewRow FindWorldInformationRow(string key)
+        {
+            return WorldInformation_DataGridView.Rows
+                .Cast<DataGridViewRow>()
+                .Where(r => string.Equals(GetWorldInformationRowKey(r), key, StringComparison.Ordinal))
+                .First();
+        }
+
+        private sealed class BuffEntry
+        {
+            [JsonProperty("name")]
+            public string Name { get; set; }
+
+            [JsonProperty("id")]
+            public string Id { get; set; }
+
+            [JsonProperty("zhName")]
+            public string ZhName { get; set; }
+
+            public string DisplayName
+            {
+                get
+                {
+                    return string.IsNullOrWhiteSpace(ZhName) ? Name : $"{ZhName} ({Name})";
+                }
+            }
+
+            public string IdValue
+            {
+                get
+                {
+                    return int.Parse(Id, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture);
+                }
+            }
+
+            public bool MatchesText(string text)
+            {
+                return string.Equals(text, Name, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(text, DisplayName, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(text, ZhName, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(text, Id, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(text, IdValue, StringComparison.OrdinalIgnoreCase);
+            }
+
+            public override string ToString()
+            {
+                return DisplayName;
+            }
+        }
 
         // Define texture data.
         private static string InventoryDir => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "assets", "Inventory");
@@ -178,7 +306,7 @@ namespace CoreKeeperInventoryEditor
                 #region Are We Admin?
 
                 // Check if the application was started in administrator mode.
-                if (!IsAdministrator() && MessageBox.Show("The mods in this application require administrator privileges.\n\nWould you like to proceed anyways? (not recommended)", "WARNING: LAUNCHED WITHOUT ADMINISTRATIVE RIGHTS", MessageBoxButtons.YesNo, MessageBoxIcon.Error) == DialogResult.No)
+                if (!IsAdministrator() && MessageBox.Show("此应用中的 mod 功能需要管理员权限。\n\n是否仍要继续？（不推荐）", "警告：未以管理员权限启动", MessageBoxButtons.YesNo, MessageBoxIcon.Error) == DialogResult.No)
                 {
                     // Close the application.
                     this.Close();
@@ -196,14 +324,14 @@ namespace CoreKeeperInventoryEditor
                 if (!File.Exists(dllPath))
                 {
                     // If the DLL doesn't exist, show an error and close the app.
-                    MessageBox.Show("The required Memory.dll is missing from the application directory.\n\n" +
-                                    "This may have occurred because your antivirus software mistakenly flagged it as a false positive.\n\n" +
-                                    "To resolve this, please follow these steps to add an exception in your antivirus:\n\n" +
-                                    "1) Open your antivirus software.\n" +
-                                    "2) Go to the 'Settings' or 'Exclusions' section.\n" +
-                                    "3) Add an exclusion for 'Memory.dll' located in: " + dllPath + ".\n\n" +
-                                    "Once the exception is added, and Memory.dll has been restored, restart the application.\n\n" +
-                                    "Exiting the application now.",
+                    MessageBox.Show("应用程序目录中缺少必需的 Memory.dll。\n\n" +
+                                    "这可能是因为杀毒软件误将它识别为误报。\n\n" +
+                                    "请按以下步骤在杀毒软件中添加排除项：\n\n" +
+                                    "1) 打开你的杀毒软件。\n" +
+                                    "2) 进入“设置”或“排除项”区域。\n" +
+                                    "3) 为以下位置的 Memory.dll 添加排除项：" + dllPath + "。\n\n" +
+                                    "添加排除项并恢复 Memory.dll 后，请重新启动应用程序。\n\n" +
+                                    "现在将退出应用程序。",
                                     errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     this.Close(); return;
                 }
@@ -382,123 +510,123 @@ namespace CoreKeeperInventoryEditor
                 };
 
                 // Set tool texts.
-                toolTip.SetToolTip(CurrentName_TextBox,                  "Enter the existing loaded player's name.");
-                toolTip.SetToolTip(NewName_TextBox,                      "Enter a custom name. Must match current player's name length.");
-                toolTip.SetToolTip(WorldInformation_TextBox,             "Enter the name of the world you wish to load.");
-                
-                toolTip.SetToolTip(GetInventoryAddresses_Button,         "Get the required addresses for editing the inventory.");
-                toolTip.SetToolTip(ReloadInventory_Button,               "Reload loads the GUI with updated inventory items.");
-                toolTip.SetToolTip(RemoveAll_Button,                     "Remove all items from the inventory.");
-                toolTip.SetToolTip(ChanngeName_Button,                   "Change your existing name.");
-                toolTip.SetToolTip(ImportPlayer_Button,                  "Import a player file to overwrite items.");
-                toolTip.SetToolTip(ExportPlayer_Button,                  "Export a player file to overwrite items.");
-                toolTip.SetToolTip(EnableChatCommands_Button,            "Enable / disable in-game chat commands.");
-                toolTip.SetToolTip(TrashGroundItems_Button,              "Removes all ground items not picked up by the player.");
-                toolTip.SetToolTip(TeleportXY_Button,                    "Teleport the player to a desired world position.");
-                toolTip.SetToolTip(GetAddresses_Button,                  "Get the required addresses for using player tools.");
-                toolTip.SetToolTip(GetTeleportAddresses_Button,          "Get the required addresses for using world tools.");
-                toolTip.SetToolTip(ApplyBuff_Button,                     "Replaces the glow tulip buff with a desired buff.");
-                toolTip.SetToolTip(ChangeDate_Button,                    "Change the date created of the current world.");
-                toolTip.SetToolTip(GetWorldInformation_Button,           "Fills the datagridview with the world header information.");
-                toolTip.SetToolTip(ChangeDifficulty_Button,              "Change the difficulty of the current world.");
-                toolTip.SetToolTip(ChangeCrystals_Button,                "Change the activated crystals of the current world.");
-                toolTip.SetToolTip(AutomaticFishing_Button,              "Automatically fishes for you. First throw reel into water.");
-                toolTip.SetToolTip(RandomTeleport_Button,                "Teleport the player to random positions around the map.");
-                toolTip.SetToolTip(PreviousInvAddress_Button,            "Switch to the previous found inventory.");
-                toolTip.SetToolTip(NextInvAddress_Button,                "Switch to the next found inventory.");
-                toolTip.SetToolTip(AutoMapRenderer_Button,               "Automatically render very large areas around the player.");
-                toolTip.SetToolTip(RestoreDefaultRange_Button,           "Restore the default range and disable full map brightness.");
-                toolTip.SetToolTip(SetRevealRange_Button,                "Turn on custom map render distance with full map brightness.");
-                toolTip.SetToolTip(CancelOperation_Button,               "Cancel the map rendering operation.");
-                toolTip.SetToolTip(GetMapRenderingAddresses_Button,      "Get the required addresses for custom map rendering.");
-                toolTip.SetToolTip(PauseOperation_Button,                "Pause or resume the auto map rendering operation.");
-                toolTip.SetToolTip(OpenChunkVisualizer_Button,           "Open a chunk viewer to display real-time chunk position tracking.");
-                toolTip.SetToolTip(TeleportPlayerHelp_Button,            "Launch a visualization guide on how to set your teleport addresses.");
-                toolTip.SetToolTip(ChangeSeed_Button,                    "Change the seed of the current world.");
-                toolTip.SetToolTip(ChangeIcon_Button,                    "Change the icon of the current world.");
-                toolTip.SetToolTip(ChangeConsoleForeColor_Button,        $"Change the world property editors console color.\nCurrent Color: {Settings.Default.ConsoleForeColor.Name}");
-                toolTip.SetToolTip(OpenSkillEditor_Button,               "Launch the player skill editor.");
+                toolTip.SetToolTip(CurrentName_TextBox,                  "输入当前已加载玩家的现有名称。");
+                toolTip.SetToolTip(NewName_TextBox,                      "输入自定义名称。长度必须与当前玩家名称一致。");
+                toolTip.SetToolTip(WorldInformation_TextBox,             "输入要加载的世界名称。");
+
+                toolTip.SetToolTip(GetInventoryAddresses_Button,         "获取编辑物品栏所需的地址。");
+                toolTip.SetToolTip(ReloadInventory_Button,               "重新加载界面中的物品栏内容。");
+                toolTip.SetToolTip(RemoveAll_Button,                     "清空物品栏中的所有物品。");
+                toolTip.SetToolTip(ChanngeName_Button,                   "修改当前名称。");
+                toolTip.SetToolTip(ImportPlayer_Button,                  "导入玩家文件，并用其物品覆盖当前物品。");
+                toolTip.SetToolTip(ExportPlayer_Button,                  "导出玩家文件，并覆盖文件中的物品。");
+                toolTip.SetToolTip(EnableChatCommands_Button,            "启用 / 禁用游戏内聊天命令。");
+                toolTip.SetToolTip(TrashGroundItems_Button,              "移除所有未被玩家拾取的地面掉落物。");
+                toolTip.SetToolTip(TeleportXY_Button,                    "将玩家传送到指定世界坐标。");
+                toolTip.SetToolTip(GetAddresses_Button,                  "获取使用玩家工具所需的地址。");
+                toolTip.SetToolTip(GetTeleportAddresses_Button,          "获取使用世界工具所需的地址。");
+                toolTip.SetToolTip(ApplyBuff_Button,                     "将发光郁金香增益替换为指定增益。");
+                toolTip.SetToolTip(ChangeDate_Button,                    "修改当前世界的创建日期。");
+                toolTip.SetToolTip(GetWorldInformation_Button,           "将世界头信息填充到数据表中。");
+                toolTip.SetToolTip(ChangeDifficulty_Button,              "修改当前世界的难度。");
+                toolTip.SetToolTip(ChangeCrystals_Button,                "修改当前世界已激活的水晶。");
+                toolTip.SetToolTip(AutomaticFishing_Button,              "自动钓鱼。请先把鱼线抛入水中。");
+                toolTip.SetToolTip(RandomTeleport_Button,                "将玩家随机传送到地图周围位置。");
+                toolTip.SetToolTip(PreviousInvAddress_Button,            "切换到上一个找到的物品栏。");
+                toolTip.SetToolTip(NextInvAddress_Button,                "切换到下一个找到的物品栏。");
+                toolTip.SetToolTip(AutoMapRenderer_Button,               "自动渲染玩家周围的大范围地图。");
+                toolTip.SetToolTip(RestoreDefaultRange_Button,           "恢复默认范围并关闭全图高亮。");
+                toolTip.SetToolTip(SetRevealRange_Button,                "启用自定义地图渲染距离和全图高亮。");
+                toolTip.SetToolTip(CancelOperation_Button,               "取消地图渲染操作。");
+                toolTip.SetToolTip(GetMapRenderingAddresses_Button,      "获取自定义地图渲染所需的地址。");
+                toolTip.SetToolTip(PauseOperation_Button,                "暂停或继续自动地图渲染操作。");
+                toolTip.SetToolTip(OpenChunkVisualizer_Button,           "打开区块查看器，实时显示区块位置追踪。");
+                toolTip.SetToolTip(TeleportPlayerHelp_Button,            "打开传送地址设置可视化指南。");
+                toolTip.SetToolTip(ChangeSeed_Button,                    "修改当前世界的种子。");
+                toolTip.SetToolTip(ChangeIcon_Button,                    "修改当前世界的图标。");
+                toolTip.SetToolTip(ChangeConsoleForeColor_Button,        $"修改世界属性编辑器控制台颜色。\n当前颜色：{Settings.Default.ConsoleForeColor.Name}");
+                toolTip.SetToolTip(OpenSkillEditor_Button,               "打开玩家技能编辑器。");
                 // toolTip.SetToolTip(button41,                          "This is the console color visualizer.");
-                toolTip.SetToolTip(ClearDebugLog_Button,                 "Clear the debug console.");
-                toolTip.SetToolTip(ClearWorldToolsLog_Button,            "Clear the world tools console.");
-                toolTip.SetToolTip(ResetControls_Button,                 "Used to reset (defaults) all saved control settings across all forms.");
-                
-                toolTip.SetToolTip(BuffType_ComboBox,                    "Open a list of all ingame buffs and debuffs.");
-                toolTip.SetToolTip(AppPriority_ComboBox,                 "Set this applications process priority.");
-                
-                toolTip.SetToolTip(SaveEachRing_CheckBox,                "Save the map to file after each completed ring.");
-                toolTip.SetToolTip(AlwaysOnTop_CheckBox,                 "Keep this application always on top of other applications.");
-                toolTip.SetToolTip(BruteForceTP_CheckBox,                "Brute force the address searching for the teleport address.");
-                toolTip.SetToolTip(BruteForceTrash_CheckBox,             "Brute force the trashing of items by singling out each item.");
-                toolTip.SetToolTip(ForceNoclip_Checkbox,                 "Force noclip to always be on.");
-                toolTip.SetToolTip(MapTeleport_CheckBox,                 "Use the overhead map to left-click teleport to any position.");
-                toolTip.SetToolTip(UseOverlay_CheckBox,                  "Displays the chat commands console via a game overlay.");
-                toolTip.SetToolTip(TopLeftCorner_CheckBox,               "Toggle top left corner.");
-                toolTip.SetToolTip(TopRightCorner_CheckBox,              "Toggle top right corner.");
-                toolTip.SetToolTip(BottomLeftCorner_CheckBox,            "Toggle bottom left corner.");
-                toolTip.SetToolTip(BottomRightCorner_CheckBox,           "Toggle bottom right corner.");
-                toolTip.SetToolTip(DarkMode_CheckBox,                    "Toggle dark/light mode.");
-                toolTip.SetToolTip(ShowIcon_CheckBox,                    "Toggle the titlebar icon.");
-                
-                toolTip.SetToolTip(Inventory_RichTextBox,                "A list of all found addresses. Used mostly for debugging.");
-                toolTip.SetToolTip(PlayerTools_RichTextBox,              "A list of all found addresses. Used mostly for debugging.");
-                
-                toolTip.SetToolTip(DisplayLocation_ToggleSwitch,         "Gets the players XY coordinates and displays it.");
-                toolTip.SetToolTip(Godmode_ToggleSwitch,                 "Enabling will prevent the player from being killed.");
-                toolTip.SetToolTip(Speed_ToggleSwitch,                   "Set a custom run speed for the player.");
-                toolTip.SetToolTip(Noclip_ToggleSwitch,                  "Spacebar will allow the player to pass through walls.");
-                toolTip.SetToolTip(InfiniteFood_ToggleSwitch,            "Enabling will keep the players food replenished.");
-                toolTip.SetToolTip(Suicide_ToggleSwitch,                 "Enabling this will instantly kill the player.");
-                toolTip.SetToolTip(InfiniteResources_ToggleSwitch,       "Prevents the diminishing of inventory items.");
+                toolTip.SetToolTip(ClearDebugLog_Button,                 "清空调试控制台。");
+                toolTip.SetToolTip(ClearWorldToolsLog_Button,            "清空世界工具控制台。");
+                toolTip.SetToolTip(ResetControls_Button,                 "将所有窗口已保存的控件设置重置为默认值。");
+
+                toolTip.SetToolTip(BuffType_ComboBox,                    "打开所有游戏内增益和减益列表。");
+                toolTip.SetToolTip(AppPriority_ComboBox,                 "设置此应用程序的进程优先级。");
+
+                toolTip.SetToolTip(SaveEachRing_CheckBox,                "每完成一环就将地图保存到文件。");
+                toolTip.SetToolTip(AlwaysOnTop_CheckBox,                 "让此应用程序始终置于其他窗口之上。");
+                toolTip.SetToolTip(BruteForceTP_CheckBox,                "强制扫描传送地址，测试更多候选地址。");
+                toolTip.SetToolTip(BruteForceTrash_CheckBox,             "通过逐个定位物品执行强制清理。");
+                toolTip.SetToolTip(ForceNoclip_Checkbox,                 "强制穿墙始终开启。");
+                toolTip.SetToolTip(MapTeleport_CheckBox,                 "使用俯视地图左键点击传送到任意位置。");
+                toolTip.SetToolTip(UseOverlay_CheckBox,                  "通过游戏覆盖层显示聊天命令控制台。");
+                toolTip.SetToolTip(TopLeftCorner_CheckBox,               "切换左上角圆角。");
+                toolTip.SetToolTip(TopRightCorner_CheckBox,              "切换右上角圆角。");
+                toolTip.SetToolTip(BottomLeftCorner_CheckBox,            "切换左下角圆角。");
+                toolTip.SetToolTip(BottomRightCorner_CheckBox,           "切换右下角圆角。");
+                toolTip.SetToolTip(DarkMode_CheckBox,                    "切换深色 / 浅色模式。");
+                toolTip.SetToolTip(ShowIcon_CheckBox,                    "切换标题栏图标显示。");
+
+                toolTip.SetToolTip(Inventory_RichTextBox,                "所有已找到地址列表，主要用于调试。");
+                toolTip.SetToolTip(PlayerTools_RichTextBox,              "所有已找到地址列表，主要用于调试。");
+
+                toolTip.SetToolTip(DisplayLocation_ToggleSwitch,         "获取玩家 XY 坐标并显示。");
+                toolTip.SetToolTip(Godmode_ToggleSwitch,                 "启用后防止玩家被击杀。");
+                toolTip.SetToolTip(Speed_ToggleSwitch,                   "设置玩家自定义奔跑速度。");
+                toolTip.SetToolTip(Noclip_ToggleSwitch,                  "按 Spacebar 可让玩家穿过墙体。");
+                toolTip.SetToolTip(InfiniteFood_ToggleSwitch,            "启用后保持玩家饱食度补满。");
+                toolTip.SetToolTip(Suicide_ToggleSwitch,                 "启用后玩家会立刻死亡。");
+                toolTip.SetToolTip(InfiniteResources_ToggleSwitch,       "防止物品栏物品数量减少。");
                 // OBSOLETE: toolTip.SetToolTip(siticoneWinToggleSwith8, "Prevents being killed or teleported while stuck in walls. Use the t-key to toggle.");
-                toolTip.SetToolTip(InfiniteMana_ToggleSwitch,            "Enabling will keep the players mana replenished.");
-                toolTip.SetToolTip(ForceRecall_ToggleSwitch,             "Recalls the player to spawn immediately.");
-                toolTip.SetToolTip(FreeCrafting_ToggleSwitch,            "Enables the ability to craft without consuming resources.");
-                toolTip.SetToolTip(PassiveAI_ToggleSwitch,               "Toggles enemies aggression towards the player.");
-                toolTip.SetToolTip(PlaceAnywhere_ToggleSwitch,           "Enabling will allow the player to place on invalid tiles.");
+                toolTip.SetToolTip(InfiniteMana_ToggleSwitch,            "启用后保持玩家法力补满。");
+                toolTip.SetToolTip(ForceRecall_ToggleSwitch,             "立即将玩家召回到出生点。");
+                toolTip.SetToolTip(FreeCrafting_ToggleSwitch,            "允许制作时不消耗资源。");
+                toolTip.SetToolTip(PassiveAI_ToggleSwitch,               "切换敌人对玩家的攻击性。");
+                toolTip.SetToolTip(PlaceAnywhere_ToggleSwitch,           "启用后允许玩家在无效格子上放置。");
                 // BROKEN: toolTip.SetToolTip(siticoneWinToggleSwith13,  "Enabling will allow the player to adjust the placement range.");
-                toolTip.SetToolTip(Range_ToggleSwitch,                   "Coming back soon...");
-                toolTip.SetToolTip(KeepInventory_ToggleSwitch,           "Prevents losing inventory items upon death.");
-                toolTip.SetToolTip(TrashInventory_ToggleSwitch,          "Enabling will continuously remove all items from the inventory. Items will be logged.");
+                toolTip.SetToolTip(Range_ToggleSwitch,                   "即将回归...");
+                toolTip.SetToolTip(KeepInventory_ToggleSwitch,           "防止死亡时丢失物品栏物品。");
+                toolTip.SetToolTip(TrashInventory_ToggleSwitch,          "启用后会持续移除物品栏中的所有物品，并记录被移除物品。");
                 // BROKEN: toolTip.SetToolTip(siticoneWinToggleSwith16,  "Set a custom max speed for minecarts.");
-                toolTip.SetToolTip(MaxMinecartSpeed_ToggleSwitch,        "Coming back soon...");
-                toolTip.SetToolTip(FreezeItemSlots_ToggleSwitch,         "Adds checkboxes to the inventory editor for freezing an items property(s).");
-                
-                toolTip.SetToolTip(OverwriteSlotOne_RadioButton,         "Overwrite item slot one.");
-                toolTip.SetToolTip(AddToEmptySlots_RadioButton,          "Add item to an empty inventory slot.");
-                toolTip.SetToolTip(Custom_RadioButton,                   "Add items to a custom inventory slot.");
-                toolTip.SetToolTip(WorldDifficulty_ComboBox,             "Change the world difficulty (mode).");
-                
-                toolTip.SetToolTip(CustomAmount_NumericUpDown,           "Change what item slot to send items too.");
-                toolTip.SetToolTip(DevToolsDelay_NumericUpDown,          "Change the interval of dev-tools that use delays. (default: 80)");
-                toolTip.SetToolTip(SpeedAmount_NumericUpDown,            "Change the base speed the player will walk at.");
-                toolTip.SetToolTip(TeleportX_NumericUpDown,              "Change the x-axis world position to be teleported on.");
-                toolTip.SetToolTip(TeleportY_NumericUpDown,              "Change the y-axis world position to be teleported on.");
-                toolTip.SetToolTip(Power_NumericUpDown,                  "Change the amount of power the buff will contain.");
-                toolTip.SetToolTip(TimeS_NumericUpDown,                  "Change the amount of time the buff will be active for.");
-                toolTip.SetToolTip(MaxRadius_NumericUpDown,              "The (radius x range) of tiles to render around the player.");
-                toolTip.SetToolTip(NextRingDelay_NumericUpDown,          "Change the cooldown time (milliseconds) before the next teleport.");
-                toolTip.SetToolTip(StartRadius_NumericUpDown,            "Set the minimum range in tiles away from the player to start the map render.");
-                toolTip.SetToolTip(RenderRange_NumericUpDown,            "Set the maximum range in tiles to render the map by.");
-                toolTip.SetToolTip(RadialMoveScale_NumericUpDown,        "Set a custom radialMoveScale for auto map rendering. (default: 0.1)");
-                toolTip.SetToolTip(CastDelay_NumericUpDown,              "Set the delay for re-casting the fishing pole.");
-                toolTip.SetToolTip(FishingPadding_NumericUpDown,         "Set the delay for loop operations. Ex: Caught fish checking.");
-                toolTip.SetToolTip(RTDelay_NumericUpDown,                "Set the seconds delay for re-teleporting the player.");
-                toolTip.SetToolTip(RTRange_NumericUpDown,                "Set the max range (radius) to teleport the player within.");
-                toolTip.SetToolTip(CornerRadius_NumericUpDown,           "Set a desired corner radius.");
-                toolTip.SetToolTip(TitleBarHeight_NumericUpDown,         "Set the vertical thickness of the titlebar (main form requires restart).");
-                toolTip.SetToolTip(BorderSize_NumericUpDown,             "Set the border thickness around the form.");
-                
-                toolTip.SetToolTip(DevTools3_Label,                      "Create an ID list from all installed assets.");
-                toolTip.SetToolTip(DevTools2_Label,                      "Sets the variant of item slot2 based on a file list.");
-                toolTip.SetToolTip(DevTools1_Label,                      "Change item slot2s variant based on the left/right arrow keys.");
-                toolTip.SetToolTip(DevTools5_Label,                      "Grabs the application and sends it to the center of the screen.");
-                toolTip.SetToolTip(DevTools4_Label,                      "Stores the games private bytes with timestamps for each completed rotation.");
-                toolTip.SetToolTip(MoreMobs_Label,                       "Use the slider below for more mods!");
-                
-                toolTip.SetToolTip(Mods_TrackBar,                        "Used to scroll to other player mods.");
-                toolTip.SetToolTip(MaxMinecartSpeed_TrackBar,            "Used to set a custom max speed for minecarts.");
-                toolTip.SetToolTip(FormOpacity_TrackBar,                 "Used to set a custom opacity that applies to all forms.");
+                toolTip.SetToolTip(MaxMinecartSpeed_ToggleSwitch,        "即将回归...");
+                toolTip.SetToolTip(FreezeItemSlots_ToggleSwitch,         "在物品栏编辑器中添加复选框，用于冻结物品属性。");
+
+                toolTip.SetToolTip(OverwriteSlotOne_RadioButton,         "覆盖物品槽 1。");
+                toolTip.SetToolTip(AddToEmptySlots_RadioButton,          "将物品添加到空物品槽。");
+                toolTip.SetToolTip(Custom_RadioButton,                   "将物品添加到自定义物品槽。");
+                toolTip.SetToolTip(WorldDifficulty_ComboBox,             "修改世界难度（模式）。");
+
+                toolTip.SetToolTip(CustomAmount_NumericUpDown,           "修改要把物品发送到的物品槽。");
+                toolTip.SetToolTip(DevToolsDelay_NumericUpDown,          "修改使用延迟的开发工具间隔。（默认值：80）");
+                toolTip.SetToolTip(SpeedAmount_NumericUpDown,            "修改玩家行走的基础速度。");
+                toolTip.SetToolTip(TeleportX_NumericUpDown,              "修改要传送到的 X 轴世界坐标。");
+                toolTip.SetToolTip(TeleportY_NumericUpDown,              "修改要传送到的 Y 轴世界坐标。");
+                toolTip.SetToolTip(Power_NumericUpDown,                  "修改增益包含的强度数值。");
+                toolTip.SetToolTip(TimeS_NumericUpDown,                  "修改增益持续的时间。");
+                toolTip.SetToolTip(MaxRadius_NumericUpDown,              "要在玩家周围渲染的图块范围（半径 x 范围）。");
+                toolTip.SetToolTip(NextRingDelay_NumericUpDown,          "修改下一次传送前的冷却时间（毫秒）。");
+                toolTip.SetToolTip(StartRadius_NumericUpDown,            "设置开始地图渲染时距离玩家的最小格数。");
+                toolTip.SetToolTip(RenderRange_NumericUpDown,            "设置地图渲染的最大格数范围。");
+                toolTip.SetToolTip(RadialMoveScale_NumericUpDown,        "设置自动地图渲染的自定义 radialMoveScale。（默认值：0.1）");
+                toolTip.SetToolTip(CastDelay_NumericUpDown,              "设置重新抛竿的延迟。");
+                toolTip.SetToolTip(FishingPadding_NumericUpDown,         "设置循环操作的延迟。例如：检查是否钓到鱼。");
+                toolTip.SetToolTip(RTDelay_NumericUpDown,                "设置重新传送玩家的秒数延迟。");
+                toolTip.SetToolTip(RTRange_NumericUpDown,                "设置玩家随机传送的最大范围（半径）。");
+                toolTip.SetToolTip(CornerRadius_NumericUpDown,           "设置所需圆角半径。");
+                toolTip.SetToolTip(TitleBarHeight_NumericUpDown,         "设置标题栏垂直厚度（主窗口需要重启）。");
+                toolTip.SetToolTip(BorderSize_NumericUpDown,             "设置窗口边框厚度。");
+
+                toolTip.SetToolTip(DevTools3_Label,                      "根据所有已安装资产创建 ID 列表。");
+                toolTip.SetToolTip(DevTools2_Label,                      "根据文件列表设置物品槽 2 的变体。");
+                toolTip.SetToolTip(DevTools1_Label,                      "使用左/右方向键修改物品槽 2 的变体。");
+                toolTip.SetToolTip(DevTools5_Label,                      "抓取应用程序并将其发送到屏幕中央。");
+                toolTip.SetToolTip(DevTools4_Label,                      "在每次完成旋转时保存游戏 private bytes 和时间戳。");
+                toolTip.SetToolTip(MoreMobs_Label,                       "使用下面的滑块查看更多玩家 mod！");
+
+                toolTip.SetToolTip(Mods_TrackBar,                        "用于滚动查看其他玩家 mod。");
+                toolTip.SetToolTip(MaxMinecartSpeed_TrackBar,            "用于设置矿车自定义最高速度。");
+                toolTip.SetToolTip(FormOpacity_TrackBar,                 "用于设置应用到所有窗口的自定义透明度。");
 
                 // toolTip.SetToolTip(dataGridView1,                     "Prints all the world header information.");
 
@@ -608,13 +736,13 @@ namespace CoreKeeperInventoryEditor
             catch (FileNotFoundException ex)
             {
                 // If the DLL can't be found despite the check, show an error and close.
-                MessageBox.Show("Memory.dll could not be loaded: " + ex.Message, errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("无法加载 Memory.dll：" + ex.Message, errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 this.Close();
             }
             catch (Exception ex)
             {
                 // Catch all other exceptions and close.
-                MessageBox.Show("An unexpected error occurred: " + ex.Message, errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("发生意外错误：" + ex.Message, errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 this.Close();
             }
         }
@@ -656,31 +784,52 @@ namespace CoreKeeperInventoryEditor
 
         #region Initialize Buff Editor Dropdown Content
 
+        private static List<BuffEntry> LoadBuffEntries()
+        {
+            using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(BuffIdsResourceName))
+            using (StreamReader reader = new StreamReader(stream))
+            {
+                string jsonFileContent = reader.ReadToEnd();
+                return JsonConvert.DeserializeObject<List<BuffEntry>>(jsonFileContent) ?? new List<BuffEntry>();
+            }
+        }
+
+        private BuffEntry GetSelectedBuffEntry()
+        {
+            BuffEntry selectedBuff = BuffType_ComboBox.SelectedItem as BuffEntry;
+            if (selectedBuff != null)
+            {
+                return selectedBuff;
+            }
+
+            string selectedText = BuffType_ComboBox.Text.Trim();
+            if (string.IsNullOrWhiteSpace(selectedText))
+            {
+                return null;
+            }
+
+            return LoadBuffEntries().FirstOrDefault(buff => !string.IsNullOrWhiteSpace(buff.Name) && buff.MatchesText(selectedText));
+        }
+
         // Populate combobox upon dropdown.
         private void BuffType_ComboBox_DropDown(object sender, EventArgs e)
         {
             if (BuffType_ComboBox.Items.Count == 0)
             {
-                // Get json file from resources.
-                using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("CoreKeepersWorkshop.Resources.BuffIDs.json"))
-                using (StreamReader reader = new StreamReader(stream))
+                BuffType_ComboBox.BeginUpdate();
+                try
                 {
-                    // Convert stream into string.
-                    var jsonFileContent = reader.ReadToEnd();
-                    dynamic result = Newtonsoft.Json.JsonConvert.DeserializeObject(jsonFileContent);
-
-                    // Load each object from json to a string array.
-                    foreach (var file in result)
+                    foreach (BuffEntry buff in LoadBuffEntries())
                     {
-                        // Remove spaces from food names.
-                        string buffName = (string)file.name;
-
-                        // Add the values to the combobox if it's not empty.
-                        if (buffName != "")
+                        if (!string.IsNullOrWhiteSpace(buff.Name))
                         {
-                            BuffType_ComboBox.Items.Add((string)buffName);
+                            BuffType_ComboBox.Items.Add(buff);
                         }
                     }
+                }
+                finally
+                {
+                    BuffType_ComboBox.EndUpdate();
                 }
             }
         }
@@ -952,7 +1101,7 @@ namespace CoreKeeperInventoryEditor
             IntPtr ptr = bmpData.Scan0;
 
             // Declare an array to hold the bytes of the bitmap.
-            // This code is specific to a bitmap with 32 bits per pixels 
+            // This code is specific to a bitmap with 32 bits per pixels
             // (32 bits = 4 bytes, 3 for RGB and 1 byte for alpha).
             int numBytes = bmp.Width * bmp.Height * bytesPerPixel;
             byte[] argbValues = new byte[numBytes];
@@ -1043,7 +1192,7 @@ namespace CoreKeeperInventoryEditor
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -1094,7 +1243,7 @@ namespace CoreKeeperInventoryEditor
                 TogglePlaceholderTorches(true);
 
                 // Display error message.
-                MessageBox.Show("You need to have torches in the first and last Inventory slots!!\n\nPlease ignore added inventory rows.\n\nNOTE: This tool is host only! **\n\n\n(** Works on multiplayer but be careful!)", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请在物品栏第一个和最后一个槽位都放置火把！！\n\n请忽略额外添加的物品栏行。\n\n注意：此工具仅限 host 使用！\n\n（多人游戏中可能可用，但请谨慎！）", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -1187,7 +1336,7 @@ namespace CoreKeeperInventoryEditor
                 Inventory_ProgressBar.Visible = false;
 
                 if (!LoadInventory) // Prevent double error messages. // Fix: v1.3.4.7.
-                    MessageBox.Show("You need to first scan for the Inventory addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("请先扫描物品栏地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
 
                 return;
             }
@@ -1427,7 +1576,7 @@ namespace CoreKeeperInventoryEditor
                         baseItemName = "UnknownItem";
                     }
                 }
-                // Check if the items variant is an length of 1. 
+                // Check if the items variant is an length of 1.
                 if (infoVariant >= 1)
                 {
                     // Get base item ingredient 1 name.
@@ -1470,19 +1619,19 @@ namespace CoreKeeperInventoryEditor
                     }
                 }
 
-                // Check if the items variant is an length of 1. 
+                // Check if the items variant is an length of 1.
                 string itemMessage = "";
                 if (infoVariant >= 1)
                 {
-                    itemMessage = $"Inventory Slot {ItemSlot}'s Item Info:\n\nName: {baseItemName}\nBase ID: {infoType}\nAmount: {infoAmount}\nSkillset: {infoSkillset}\n\nVariant IDs: ({infoVariant})\n- ingredient1: {baseIngredient1Name} [{VariationHelper.GetIngredient1FromFoodVariation(infoVariant)}]\n- ingredient2: {baseIngredient2Name} [{VariationHelper.GetIngredient2FromFoodVariation(infoVariant)}]";
+                    itemMessage = $"物品栏槽位 {ItemSlot} 的物品信息：\n\n名称：{baseItemName}\n基础 ID：{infoType}\n数量：{infoAmount}\n技能组：{infoSkillset}\n\n变体 ID：({infoVariant})\n- 食材 1：{baseIngredient1Name} [{VariationHelper.GetIngredient1FromFoodVariation(infoVariant)}]\n- 食材 2：{baseIngredient2Name} [{VariationHelper.GetIngredient2FromFoodVariation(infoVariant)}]";
                 }
                 else
                 {
-                    itemMessage = $"Inventory Slot {ItemSlot}'s Item Info:\n\nName: {baseItemName}\nBase ID: {infoType}\nAmount: {infoAmount}\nSkillset: {infoSkillset}\n\nVariant ID: {infoVariant}";
+                    itemMessage = $"物品栏槽位 {ItemSlot} 的物品信息：\n\n名称：{baseItemName}\n基础 ID：{infoType}\n数量：{infoAmount}\n技能组：{infoSkillset}\n\n变体 ID：{infoVariant}";
                 }
 
                 // Display informational messagebox.
-                MessageBox.Show(itemMessage, "Item Information:", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(itemMessage, "物品信息：", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             #endregion // End announce item info.
 
@@ -1567,7 +1716,7 @@ namespace CoreKeeperInventoryEditor
             // Check if there was no slots empty.
             if (AddToEmpty && !emptySlotFound)
             {
-                MessageBox.Show("Your inventory is full!" + Environment.NewLine + Environment.NewLine + "Try using the reload inventory button.", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("你的物品栏已满！" + Environment.NewLine + Environment.NewLine + "请尝试使用重载物品栏按钮。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
 
             // Rename button back to default.
@@ -1692,7 +1841,7 @@ namespace CoreKeeperInventoryEditor
         // Remove entire Inventory (& data).
         private void RemoveAll_Button_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("Delete ALL items? Are you sure?", "Remove All", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+            if (MessageBox.Show("确定要删除物品栏中的所有物品吗？", "清空物品栏", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
             {
                 // Change button labels.
                 RemoveAll_Button.Text = "Clearing..";
@@ -1788,7 +1937,7 @@ namespace CoreKeeperInventoryEditor
                         Inventory_ProgressBar.Value = 0;
                         Inventory_ProgressBar.Visible = false;
 
-                        MessageBox.Show("You need to first scan for the Inventory addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show("请先扫描物品栏地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
 
@@ -1944,14 +2093,14 @@ namespace CoreKeeperInventoryEditor
             if (CurrentName_TextBox.Text == "" || NewName_TextBox.Text == "")
             {
                 // Display error message.
-                MessageBox.Show("You must type your player name and a new name!!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请输入当前玩家名称和新名称！！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -1975,7 +2124,7 @@ namespace CoreKeeperInventoryEditor
                 ChanngeName_Button.Text = "Change Name";
 
                 // Display error message.
-                MessageBox.Show("Your name must be of your current in-game player!!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("当前名称必须与游戏内当前玩家名称一致！！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -2017,7 +2166,7 @@ namespace CoreKeeperInventoryEditor
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -2029,7 +2178,7 @@ namespace CoreKeeperInventoryEditor
                 ReloadInventory_Button.Text = "Reload Inventory";
                 RemoveAll_Button.Text = "Remove All";
 
-                MessageBox.Show("You need to first scan for the Inventory addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描物品栏地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -2133,7 +2282,7 @@ namespace CoreKeeperInventoryEditor
                 }
                 catch (Exception)
                 {
-                    MessageBox.Show("There was an error reading this file!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("读取此文件时出现错误！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
 
                 // Ensure progressbar is at 100.
@@ -2147,7 +2296,7 @@ namespace CoreKeeperInventoryEditor
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -2159,7 +2308,7 @@ namespace CoreKeeperInventoryEditor
                 ReloadInventory_Button.Text = "Reload Inventory";
                 RemoveAll_Button.Text = "Remove All";
 
-                MessageBox.Show("You need to first scan for the Inventory addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描物品栏地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -2189,7 +2338,7 @@ namespace CoreKeeperInventoryEditor
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -2259,7 +2408,7 @@ namespace CoreKeeperInventoryEditor
                 AoBScanResultsPlayerTools = null;
 
                 // Display error message.
-                MessageBox.Show("You must be standing at the core's entrance!!\r\rTIP: Press 'W' & 'D' keys when at the core's entrance.", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("你必须站在核心入口处！！\r\r提示：在核心入口处按 'W' 和 'D' 键。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -2307,7 +2456,7 @@ namespace CoreKeeperInventoryEditor
                 FreeCrafting_ToggleSwitch.Checked = false;
                 FreeCrafting_ToggleSwitch.CheckedChanged += FreeCrafting_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -2362,7 +2511,7 @@ namespace CoreKeeperInventoryEditor
                     FreeCrafting_ToggleSwitch.CheckedChanged += FreeCrafting_ToggleSwitch_CheckedChanged;
 
                     // Display error message.
-                    MessageBox.Show("There was an issue trying to fetch the free crafting addresses." + Environment.NewLine + "Try reloading the game!!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("获取免费制作地址时出现问题。" + Environment.NewLine + "请尝试重载游戏！！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
@@ -2438,7 +2587,7 @@ namespace CoreKeeperInventoryEditor
                 KeepInventory_ToggleSwitch.Checked = false;
                 KeepInventory_ToggleSwitch.CheckedChanged += KeepInventory_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -2450,7 +2599,7 @@ namespace CoreKeeperInventoryEditor
                 KeepInventory_ToggleSwitch.Checked = false;
                 KeepInventory_ToggleSwitch.CheckedChanged += KeepInventory_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("You need to first scan for the Inventory addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描物品栏地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -2462,7 +2611,7 @@ namespace CoreKeeperInventoryEditor
                 KeepInventory_ToggleSwitch.Checked = false;
                 KeepInventory_ToggleSwitch.CheckedChanged += KeepInventory_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("You need to first scan for the Player addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描玩家地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -2542,7 +2691,7 @@ namespace CoreKeeperInventoryEditor
                     // Check if the player is still alive.
                     if (MemLib.ReadInt(playerHealthAddress) > 0)
                     {
-                        // Ensure the item is still the same as saved. 
+                        // Ensure the item is still the same as saved.
                         int slotNumber = inventorySlot.Item1;
                         int savedItemType = inventorySlot.Item2[0];
                         int savedItemAmount = inventorySlot.Item2[1];
@@ -2616,7 +2765,7 @@ namespace CoreKeeperInventoryEditor
                 // Iterate through each inventory item.
                 foreach (var inventorySlot in keepInventoryInformation)
                 {
-                    // Ensure the item is still the same as saved. 
+                    // Ensure the item is still the same as saved.
                     int slotNumber = inventorySlot.Item1;
                     int savedItemType = inventorySlot.Item2[0];
                     int savedItemAmount = inventorySlot.Item2[1];
@@ -2650,7 +2799,7 @@ namespace CoreKeeperInventoryEditor
                 InfiniteResources_ToggleSwitch.Checked = false;
                 InfiniteResources_ToggleSwitch.CheckedChanged += InfiniteResources_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -2662,7 +2811,7 @@ namespace CoreKeeperInventoryEditor
                 InfiniteResources_ToggleSwitch.Checked = false;
                 InfiniteResources_ToggleSwitch.CheckedChanged += InfiniteResources_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("You need to first scan for the Inventory addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描物品栏地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -2728,7 +2877,7 @@ namespace CoreKeeperInventoryEditor
             // Iterate through each inventory item.
             foreach (var inventorySlot in inventoryInformation)
             {
-                // Ensure the item is still the same as saved. 
+                // Ensure the item is still the same as saved.
                 int slotNumber = inventorySlot.Item1;
                 int savedItemType = inventorySlot.Item2[0];
                 int savedItemAmount = inventorySlot.Item2[1];
@@ -2780,16 +2929,23 @@ namespace CoreKeeperInventoryEditor
         private async void ApplyBuff_Button_Click(object sender, EventArgs e)
         {
             // Check if the combobox has a value and is not null.
-            if (BuffType_ComboBox.Text == "")
+            if (string.IsNullOrWhiteSpace(BuffType_ComboBox.Text))
             {
-                MessageBox.Show("The buff type cannot be null!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("增益类型不能为空！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            BuffEntry selectedBuff = GetSelectedBuffEntry();
+            if (selectedBuff == null)
+            {
+                MessageBox.Show("请选择有效的增益类型。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -2815,36 +2971,11 @@ namespace CoreKeeperInventoryEditor
                 AoBScanResultsPlayerBuffs = null;
 
                 // Display error message.
-                MessageBox.Show("You must first consume a glow tulip!!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("你必须先消耗一个发光郁金香增益！！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
-            // Get json file from resources.
-            string buffIDValue = "1";
-            using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("CoreKeepersWorkshop.Resources.BuffIDs.json"))
-            using (StreamReader reader = new StreamReader(stream))
-            {
-                // Convert stream into string.
-                var jsonFileContent = reader.ReadToEnd();
-                dynamic result = Newtonsoft.Json.JsonConvert.DeserializeObject(jsonFileContent);
-
-                // Load each object from json to a string array.
-                foreach (var file in result)
-                {
-                    // Remove spaces from food names.
-                    string buffName = (string)file.name;
-
-                    // Add the values to the combobox if it's not empty.
-                    if (buffName == BuffType_ComboBox.Text)
-                    {
-                        // Update the buffidvalue.
-                        buffIDValue = int.Parse((string)file.id).ToString();
-
-                        // End the loop.
-                        break;
-                    }
-                }
-            }
+            string buffIDValue = selectedBuff.IdValue;
 
             // Change the buff values.
             foreach (long res in AoBScanResultsPlayerBuffs)
@@ -2881,7 +3012,7 @@ namespace CoreKeeperInventoryEditor
                 PlaceAnywhere_ToggleSwitch.Checked = false;
                 PlaceAnywhere_ToggleSwitch.CheckedChanged += PlaceAnywhere_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -2945,7 +3076,7 @@ namespace CoreKeeperInventoryEditor
                     PlaceAnywhere_ToggleSwitch.CheckedChanged += PlaceAnywhere_ToggleSwitch_CheckedChanged;
 
                     // Display error message.
-                    MessageBox.Show("There was an issue trying to fetch the place anywhere addresses." + Environment.NewLine + "Try reloading the game!!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("获取任意放置地址时出现问题。" + Environment.NewLine + "请尝试重载游戏！！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
@@ -3028,7 +3159,7 @@ namespace CoreKeeperInventoryEditor
                 Range_ToggleSwitch.Checked = false;
                 Range_ToggleSwitch.CheckedChanged += Range_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -3090,7 +3221,7 @@ namespace CoreKeeperInventoryEditor
                     Range_ToggleSwitch.CheckedChanged += Range_ToggleSwitch_CheckedChanged;
 
                     // Display error message.
-                    MessageBox.Show("There was an issue trying to fetch the placement range addresses." + Environment.NewLine + "Try reloading the game!!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("获取放置范围地址时出现问题。" + Environment.NewLine + "请尝试重载游戏！！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
@@ -3167,7 +3298,7 @@ namespace CoreKeeperInventoryEditor
                 DisplayLocation_ToggleSwitch.Checked = false;
                 DisplayLocation_ToggleSwitch.CheckedChanged += DisplayLocation_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -3201,7 +3332,7 @@ namespace CoreKeeperInventoryEditor
         readonly System.Timers.Timer playersKeepInventoryEmptyTimer = new System.Timers.Timer();
         private void TrashInventory_ToggleSwitch_CheckedChanged(object sender, EventArgs e)
         {
-            if (TrashInventory_ToggleSwitch.Checked && MessageBox.Show("This mod will delete ALL inventory items and ALL picked up ground items. Are you sure?", "Trash Inventory", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.No)
+            if (TrashInventory_ToggleSwitch.Checked && MessageBox.Show("此功能会删除所有物品栏物品，以及所有拾取到的地面物品。\n\n确定要继续吗？", "清理物品栏", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.No)
             {
                 // Toggle slider.
                 TrashInventory_ToggleSwitch.CheckedChanged -= TrashInventory_ToggleSwitch_CheckedChanged;
@@ -3220,7 +3351,7 @@ namespace CoreKeeperInventoryEditor
                 TrashInventory_ToggleSwitch.Checked = false;
                 TrashInventory_ToggleSwitch.CheckedChanged += TrashInventory_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -3232,7 +3363,7 @@ namespace CoreKeeperInventoryEditor
                 TrashInventory_ToggleSwitch.Checked = false;
                 TrashInventory_ToggleSwitch.CheckedChanged += TrashInventory_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("You need to first scan for the Inventory addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描物品栏地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -3287,7 +3418,7 @@ namespace CoreKeeperInventoryEditor
             // Loop through each slot.
             for (int a = 1; a < 50 + 1; a++)
             {
-                // Ensure the item is still the same as saved. 
+                // Ensure the item is still the same as saved.
                 int slotNumber = a;
 
                 // Get the updated slot's item type.
@@ -3332,7 +3463,7 @@ namespace CoreKeeperInventoryEditor
                 MaxMinecartSpeed_ToggleSwitch.Checked = false;
                 MaxMinecartSpeed_ToggleSwitch.CheckedChanged += MaxMinecartSpeed_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -3387,7 +3518,7 @@ namespace CoreKeeperInventoryEditor
                     MaxMinecartSpeed_ToggleSwitch.CheckedChanged += MaxMinecartSpeed_ToggleSwitch_CheckedChanged;
 
                     // Display error message.
-                    MessageBox.Show("There was an issue trying to fetch the minecart addresses." + Environment.NewLine + "Try reloading the game!!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("获取矿车地址时出现问题。" + Environment.NewLine + "请尝试重载游戏！！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
@@ -3482,7 +3613,7 @@ namespace CoreKeeperInventoryEditor
                 FreezeItemSlots_ToggleSwitch.Checked = false;
                 FreezeItemSlots_ToggleSwitch.CheckedChanged += FreezeItemSlots_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -3494,7 +3625,7 @@ namespace CoreKeeperInventoryEditor
                 FreezeItemSlots_ToggleSwitch.Checked = false;
                 FreezeItemSlots_ToggleSwitch.CheckedChanged += FreezeItemSlots_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("You need to first scan for the Inventory addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描物品栏地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -3663,7 +3794,7 @@ namespace CoreKeeperInventoryEditor
                 DisplayLocation_ToggleSwitch.Checked = false;
                 DisplayLocation_ToggleSwitch.CheckedChanged += DisplayLocation_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -3675,7 +3806,7 @@ namespace CoreKeeperInventoryEditor
                 DisplayLocation_ToggleSwitch.Checked = false;
                 DisplayLocation_ToggleSwitch.CheckedChanged += DisplayLocation_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("You need to first scan for the Player addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描玩家地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -3716,9 +3847,9 @@ namespace CoreKeeperInventoryEditor
 
             // Convert values to number.
             string playerPositionX = MemLib.ReadFloat(positionX).ToString();
-            string playerPositionY = MemLib.ReadFloat(positionY).ToString(); // OLD: -1 Correct the offset. 
+            string playerPositionY = MemLib.ReadFloat(positionY).ToString(); // OLD: -1 Correct the offset.
 
-            // Change the applications tittle based on minimization and tab pages. 
+            // Change the applications tittle based on minimization and tab pages.
             if (isMinimized || Main_TabControl.SelectedTab == Chat_TabPage || Main_TabControl.SelectedTab == Settings_TabPage) // Tab five & six is smaller.
             {
                 // Change text based on minimized window.
@@ -3761,7 +3892,7 @@ namespace CoreKeeperInventoryEditor
                 DisplayLocation_ToggleSwitch.Checked = false;
                 DisplayLocation_ToggleSwitch.CheckedChanged += DisplayLocation_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -3771,7 +3902,7 @@ namespace CoreKeeperInventoryEditor
                 // Ensure pointers are found.
                 if (AoBScanResultsPlayerTools == null)
                 {
-                    MessageBox.Show("You need to first scan for the Player addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("请先扫描玩家地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
@@ -3793,7 +3924,7 @@ namespace CoreKeeperInventoryEditor
             else
             {
                 // Display position is not enabled.
-                MessageBox.Show("Display position is not enabled!\nEnable this feature first!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("尚未启用显示位置！\n请先启用此功能。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
         #endregion // End player position chunk.
@@ -3813,7 +3944,7 @@ namespace CoreKeeperInventoryEditor
                 Godmode_ToggleSwitch.Checked = false;
                 Godmode_ToggleSwitch.CheckedChanged += Godmode_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -3825,7 +3956,7 @@ namespace CoreKeeperInventoryEditor
                 Godmode_ToggleSwitch.Checked = false;
                 Godmode_ToggleSwitch.CheckedChanged += Godmode_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("You need to first scan for the Player addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描玩家地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -3871,7 +4002,7 @@ namespace CoreKeeperInventoryEditor
                 Speed_ToggleSwitch.Checked = false;
                 Speed_ToggleSwitch.CheckedChanged += Speed_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -3883,7 +4014,7 @@ namespace CoreKeeperInventoryEditor
                 Speed_ToggleSwitch.Checked = false;
                 Speed_ToggleSwitch.CheckedChanged += Speed_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("You need to first scan for the Player addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描玩家地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -3932,7 +4063,7 @@ namespace CoreKeeperInventoryEditor
                 InfiniteFood_ToggleSwitch.Checked = false;
                 InfiniteFood_ToggleSwitch.CheckedChanged += InfiniteFood_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -3944,7 +4075,7 @@ namespace CoreKeeperInventoryEditor
                 InfiniteFood_ToggleSwitch.Checked = false;
                 InfiniteFood_ToggleSwitch.CheckedChanged += InfiniteFood_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("You need to first scan for the Player addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描玩家地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -3977,18 +4108,18 @@ namespace CoreKeeperInventoryEditor
                     // Slider is being toggled on.
                     // Name button to indicate loading.
                     label14.Text = "- Loading..";
-    
+
                     // Offset the progress bar to show it's working.
                     progressBar5.Visible = true;
                     progressBar5.Maximum = 100;
                     progressBar5.Value = 10;
-    
+
                     // Check if we need to rescan the addresses or not.
                     if (AoBScanResultsNoHunger1Tools != null)
                     {
                         string foodAddress0 = BigInteger.Subtract(BigInteger.Parse(AoBScanResultsNoHunger1Tools.Last().ToString("X").ToString(), NumberStyles.HexNumber), BigInteger.Parse("14", NumberStyles.HexNumber)).ToString("X");
                         int currentFood = MemLib.ReadInt(foodAddress0);
-    
+
                         // Check if we need to rescan food or not.
                         if (currentFood < 1 || currentFood > 100)
                         {
@@ -4007,30 +4138,30 @@ namespace CoreKeeperInventoryEditor
                         // Depreciated Address 07Feb25: 01 00 00 00 00 00 00 00 00 00 00 00 ?? ?? ?? ?? 00 00 00 00 02 00 40 3F
                         AoBScanResultsNoHunger1Tools = await MemLib.AoBScan("", true, true);
                     }
-    
+
                     // If the count is zero, the scan had an error.
                     if (AoBScanResultsNoHunger1Tools.Count() == 0)
                     {
                         // Name label to indicate loading.
                         label14.Text = "- Infinite Food";
-    
+
                         // Reset progress bar.
                         progressBar5.Value = 0;
                         progressBar5.Visible = false;
-    
+
                         // Reset aob scan results
                         AoBScanResultsNoHunger1Tools = null;
-    
+
                         // Toggle slider.
                         siticoneWinToggleSwith5.CheckedChanged -= SiticoneWinToggleSwith5_CheckedChanged;
                         siticoneWinToggleSwith5.Checked = false;
                         siticoneWinToggleSwith5.CheckedChanged += SiticoneWinToggleSwith5_CheckedChanged;
-    
+
                         // Display error message.
                         MessageBox.Show("There was an issue trying to fetch the hunger addresses." + Environment.NewLine + "Try reloading the game!!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
-    
+
                     // Update richtextbox with found addresses.
                     richTextBox6.Text = "Addresses Loaded: 0"; // Reset textbox.
                     foreach (long res in AoBScanResultsNoHunger1Tools)
@@ -4045,14 +4176,14 @@ namespace CoreKeeperInventoryEditor
                         }
                     }
                     richTextBox6.Text += "]";
-    
+
                     // Complete progress bar.
                     progressBar5.Value = 100;
                     progressBar5.Visible = false;
-    
+
                     // Rename label to default text.
                     label14.Text = "- Infinite Food";
-    
+
                     // Start the timed events.
                     playersNoHungerTimer.Interval = 1; // Custom intervals.
                     playersNoHungerTimer.Elapsed += new ElapsedEventHandler(PlayersNoHungerTimedEvent);
@@ -4063,11 +4194,11 @@ namespace CoreKeeperInventoryEditor
                     // Slider is being toggled off.
                     // Reset label name.
                     label14.Text = "- Infinite Food";
-    
+
                     // Complete progress bar.
                     progressBar5.Value = 100;
                     progressBar5.Visible = false;
-    
+
                     // Stop the timers.
                     playersNoHungerTimer.Stop();
                 }
@@ -4116,7 +4247,7 @@ namespace CoreKeeperInventoryEditor
                 InfiniteMana_ToggleSwitch.Checked = false;
                 InfiniteMana_ToggleSwitch.CheckedChanged += InfiniteMana_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -4128,7 +4259,7 @@ namespace CoreKeeperInventoryEditor
                 InfiniteMana_ToggleSwitch.Checked = false;
                 InfiniteMana_ToggleSwitch.CheckedChanged += InfiniteMana_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("You need to first scan for the Player addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描玩家地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -4176,7 +4307,7 @@ namespace CoreKeeperInventoryEditor
                 Noclip_ToggleSwitch.Checked = false;
                 Noclip_ToggleSwitch.CheckedChanged += Noclip_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -4188,7 +4319,7 @@ namespace CoreKeeperInventoryEditor
                 Noclip_ToggleSwitch.Checked = false;
                 Noclip_ToggleSwitch.CheckedChanged += Noclip_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("You need to first scan for the Player addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描玩家地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -4252,7 +4383,7 @@ namespace CoreKeeperInventoryEditor
                 Suicide_ToggleSwitch.Checked = false;
                 Suicide_ToggleSwitch.CheckedChanged += Suicide_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -4264,7 +4395,7 @@ namespace CoreKeeperInventoryEditor
                 Suicide_ToggleSwitch.Checked = false;
                 Suicide_ToggleSwitch.CheckedChanged += Suicide_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("You need to first scan for the Player addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描玩家地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -4294,7 +4425,7 @@ namespace CoreKeeperInventoryEditor
                 ForceRecall_ToggleSwitch.Checked = false;
                 ForceRecall_ToggleSwitch.CheckedChanged += ForceRecall_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -4306,7 +4437,7 @@ namespace CoreKeeperInventoryEditor
                 ForceRecall_ToggleSwitch.Checked = false;
                 ForceRecall_ToggleSwitch.CheckedChanged += ForceRecall_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("You need to first scan for the Player addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描玩家地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -4349,7 +4480,7 @@ namespace CoreKeeperInventoryEditor
                 PassiveAI_ToggleSwitch.Checked = false;
                 PassiveAI_ToggleSwitch.CheckedChanged += PassiveAI_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -4361,7 +4492,7 @@ namespace CoreKeeperInventoryEditor
                 PassiveAI_ToggleSwitch.Checked = false;
                 PassiveAI_ToggleSwitch.CheckedChanged += PassiveAI_ToggleSwitch_CheckedChanged;
 
-                MessageBox.Show("You need to first scan for the Player addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描玩家地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -4392,18 +4523,18 @@ namespace CoreKeeperInventoryEditor
                     // Slider is being toggled on.
                     // Name button to indicate loading.
                     label33.Text = "- Loading..";
-    
+
                     // Offset the progress bar to show it's working.
                     progressBar5.Visible = true;
                     progressBar5.Maximum = 100;
                     progressBar5.Value = 10;
-    
+
                     // Check if we need to rescan the addresses or not.
                     if (AoBScanResultsPassiveAITools != null)
                     {
                         string passiveAIAddress = BigInteger.Subtract(BigInteger.Parse(AoBScanResultsPassiveAITools.Last().ToString("X"), NumberStyles.HexNumber), BigInteger.Parse("700", NumberStyles.Integer)).ToString("X");
                         int passiveAI = MemLib.ReadInt(passiveAIAddress);
-    
+
                         // Check if we need to rescan food or not.
                         if (passiveAI != 5 && passiveAI != 8)
                         {
@@ -4421,30 +4552,30 @@ namespace CoreKeeperInventoryEditor
                         // AoB scan and store it in AoBScanResults. We specify our start and end address regions to decrease scan time.
                         AoBScanResultsPassiveAITools = await MemLib.AoBScan("", true, true);
                     }
-    
+
                     // If the count is zero, the scan had an error.
                     if (AoBScanResultsPassiveAITools.Count() == 0)
                     {
                         // Name label to indicate loading.
                         label33.Text = "- Passive AI";
-    
+
                         // Reset progress bar.
                         progressBar5.Value = 0;
                         progressBar5.Visible = false;
-    
+
                         // Reset aob scan results
                         AoBScanResultsPassiveAITools = null;
-    
+
                         // Toggle slider.
                         siticoneWinToggleSwith11.CheckedChanged -= SiticoneWinToggleSwith11_CheckedChanged;
                         siticoneWinToggleSwith11.Checked = false;
                         siticoneWinToggleSwith11.CheckedChanged += SiticoneWinToggleSwith11_CheckedChanged;
-    
+
                         // Display error message.
                         MessageBox.Show("There was an issue trying to fetch the passive AI addresses." + Environment.NewLine + "Try reloading the game!!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
-    
+
                     // Update richtextbox with found addresses.
                     richTextBox6.Text = "Addresses Loaded: 0"; // Reset textbox.
                     foreach (long res in AoBScanResultsPassiveAITools)
@@ -4459,21 +4590,21 @@ namespace CoreKeeperInventoryEditor
                         }
                     }
                     richTextBox6.Text += "]";
-    
+
                     // Complete progress bar.
                     progressBar5.Value = 100;
                     progressBar5.Visible = false;
-    
+
                     // Rename label to default text.
                     label33.Text = "- Passive AI";
-    
+
                     // Toggle on passive AI.
                     foreach (long res in AoBScanResultsPassiveAITools)
                     {
                         // Get the passive AI addresses.
                         // OLD: 124
                         string passiveAIAddress = BigInteger.Subtract(BigInteger.Parse(res.ToString("X").ToString(), NumberStyles.HexNumber), BigInteger.Parse("700", NumberStyles.Integer)).ToString("X");
-    
+
                         // Write value.
                         MemLib.WriteMemory(passiveAIAddress, "int", "8"); // Overwrite new value.
                     }
@@ -4483,17 +4614,17 @@ namespace CoreKeeperInventoryEditor
                     // Slider is being toggled off.
                     // Reset label name.
                     label33.Text = "- Passive AI";
-    
+
                     // Complete progress bar.
                     progressBar5.Value = 100;
                     progressBar5.Visible = false;
-    
+
                     // Toggle off passive AI.
                     foreach (long res in AoBScanResultsPassiveAITools)
                     {
                         // Get the passive AI addresses.
                         string passiveAIAddress = BigInteger.Subtract(BigInteger.Parse(res.ToString("X").ToString(), NumberStyles.HexNumber), BigInteger.Parse("700", NumberStyles.Integer)).ToString("X");
-    
+
                         // Write value.
                         MemLib.WriteMemory(passiveAIAddress, "int", "5"); // Overwrite new value.
                     }
@@ -5118,19 +5249,19 @@ namespace CoreKeeperInventoryEditor
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Name button to indicate loading.
-            GetMapRenderingAddresses_Button.Text = "Loading...";
+            GetMapRenderingAddresses_Button.Text = "加载中...";
 
             // Disable button to prevent spamming.
             // GetInventoryAddresses_Button1.Enabled = false;
             MapRendering_GroupBox.Enabled = false;
 
             // Reset textbox.
-            MapRenderingAddresses_RichTextBox.Text = "Addresses Loaded: 0";
+            MapRenderingAddresses_RichTextBox.Text = "已加载地址：0";
 
             // Offset the progress bar to show it's working.
             MapRendering_ProgressBar.Visible = true;
@@ -5242,14 +5373,14 @@ namespace CoreKeeperInventoryEditor
                 MapRendering_ProgressBar.Visible = false;
 
                 // Rename button back to default.
-                GetMapRenderingAddresses_Button.Text = "Get Addresses";
+                GetMapRenderingAddresses_Button.Text = "获取地址";
 
                 // Re-enable button.
                 GetMapRenderingAddresses_Button.Enabled = true;
                 MapRendering_GroupBox.Enabled = true;
 
                 // Display error message.
-                MessageBox.Show($"There was an issue gathering the reveal range addresses! Found: {AoBScanResultsRevealMapRange.Count()}\r\rTry restarting your game!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"获取地图揭示范围（reveal range）地址时出现问题！找到：{AoBScanResultsRevealMapRange.Count()}\r\r请尝试重启游戏！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
 
                 // Fix v1.3.6.6: We're nullifying the list before reading its '.Count()' causing a null throw. Fix: Move after the count statements.
                 // Reset aob scan results.
@@ -5286,14 +5417,14 @@ namespace CoreKeeperInventoryEditor
                 MapRendering_ProgressBar.Visible = false;
 
                 // Rename button back to default.
-                GetMapRenderingAddresses_Button.Text = "Get Addresses";
+                GetMapRenderingAddresses_Button.Text = "获取地址";
 
                 // Re-enable button.
                 GetMapRenderingAddresses_Button.Enabled = true;
                 MapRendering_GroupBox.Enabled = true;
 
                 // Display error message.
-                MessageBox.Show($"There was an issue gathering the map reveal dev addresses! Found: {AoBScanResultsDevMapReveal.Count()}\r\rTry restarting your game!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"获取地图揭示 dev 地址时出现问题！找到：{AoBScanResultsDevMapReveal.Count()}\r\r请尝试重启游戏！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
 
                 // Fix v1.3.6.6: We're nullifying the list before reading its '.Count()' causing a null throw. Fix: Move after the count statements.
                 // Reset aob scan results.
@@ -5307,14 +5438,14 @@ namespace CoreKeeperInventoryEditor
             string devMapRevealAddresses   = string.Join(", ", AoBScanResultsDevMapReveal.Select(val => val.ToString("X")));
             int addressCount               = AoBScanResultsRevealMapRange.Count() + AoBScanResultsDevMapReveal.Count();
             string isAltAddressString      = mapRevealIsAlt ? $" (alt)" : string.Empty;
-            MapRenderingAddresses_RichTextBox.Text = $"Addresses Loaded ({addressCount}): R{isAltAddressString}:[{revealMapRangeAddresses}], D:[{devMapRevealAddresses}]";
+            MapRenderingAddresses_RichTextBox.Text = $"已加载地址（{addressCount}）：R{isAltAddressString}:[{revealMapRangeAddresses}], D:[{devMapRevealAddresses}]";
 
             // Re-enable button.
             // GetInventoryAddresses_Button1.Enabled = true;
             MapRendering_GroupBox.Enabled = true;
 
             // Rename button back to default.
-            GetMapRenderingAddresses_Button.Text = "Get Addresses";
+            GetMapRenderingAddresses_Button.Text = "获取地址";
 
             // Complete progress bar.
             MapRendering_ProgressBar.Value = 100;
@@ -5332,14 +5463,14 @@ namespace CoreKeeperInventoryEditor
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Ensure pointers are found.
             if (AoBScanResultsDevMapReveal == null || AoBScanResultsRevealMapRange == null)
             {
-                MessageBox.Show("You need to first scan for the map rendering addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描地图渲染地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -5382,14 +5513,14 @@ namespace CoreKeeperInventoryEditor
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Ensure pointers are found.
             if (AoBScanResultsDevMapReveal == null || AoBScanResultsRevealMapRange == null)
             {
-                MessageBox.Show("You need to first scan for the map rendering addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描地图渲染地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -5438,22 +5569,22 @@ namespace CoreKeeperInventoryEditor
             if (PauseOperation_Button.Enabled)
             {
                 // Get the button state.
-                if (PauseOperation_Button.Text == "Pause Operation")
+                if (PauseOperation_Button.Text == "暂停操作")
                 {
                     pauseRenderingOperation = true;
 
                     // Update the buttons text.
-                    PauseOperation_Button.Text = "Resume Operation";
+                    PauseOperation_Button.Text = "继续操作";
 
                     // Disable some controls.
                     CancelOperation_Button.Enabled = false;
                 }
-                else if (PauseOperation_Button.Text == "Resume Operation")
+                else if (PauseOperation_Button.Text == "继续操作")
                 {
                     pauseRenderingOperation = false;
 
                     // Update the buttons text.
-                    PauseOperation_Button.Text = "Pause Operation";
+                    PauseOperation_Button.Text = "暂停操作";
 
                     // Enable some controls.
                     CancelOperation_Button.Enabled = true;
@@ -5507,35 +5638,35 @@ namespace CoreKeeperInventoryEditor
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Ensure pointers are found.
             if (AoBScanResultsPlayerLocation == null)
             {
-                MessageBox.Show("You need to first scan for the Teleport Player addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描玩家传送地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Ensure pointers are found.
             if (AoBScanResultsPlayerTools == null)
             {
-                MessageBox.Show("You need to first scan for the Player addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描玩家地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Ensure pointers are found.
             if (AoBScanResultsDevMapReveal == null)
             {
-                MessageBox.Show("You need to first scan for the Map Rendering addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描地图渲染地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Ensure the min radius is not larger then the max.
             if (StartRadius_NumericUpDown.Value > MaxRadius_NumericUpDown.Value)
             {
-                MessageBox.Show("The minimum radius cannot be larger then the max radius!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("起始半径不能大于最大半径！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 StartRadius_NumericUpDown.Value = MaxRadius_NumericUpDown.Value; // Reset the min to the max value.
                 return;
             }
@@ -5600,9 +5731,9 @@ namespace CoreKeeperInventoryEditor
                     }
                     rPrevious = r;
                 }
-                string time = (((calculateCount * (int)NextRingDelay_NumericUpDown.Value) / 60000) >= 60) ? ((calculateCount * (int)NextRingDelay_NumericUpDown.Value) / 60000 / 60) + " hours." : (((calculateCount * (int)NextRingDelay_NumericUpDown.Value) / 1000) >= 60) ? ((calculateCount * (int)NextRingDelay_NumericUpDown.Value) / 60000) + " minutes." : ((calculateCount * (int)NextRingDelay_NumericUpDown.Value) / 1000) + " seconds";
-                time = (((calculateCount * (int)NextRingDelay_NumericUpDown.Value) / 60000 / 60) >= 24) ? (((calculateCount * (int)NextRingDelay_NumericUpDown.Value) / 60000 / 60) / 24) + " days." : time;
-                if (MessageBox.Show("This operaration will take ~" + time + "\n\nContinue?", "Attention!!", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.No)
+                string time = (((calculateCount * (int)NextRingDelay_NumericUpDown.Value) / 60000) >= 60) ? ((calculateCount * (int)NextRingDelay_NumericUpDown.Value) / 60000 / 60) + " 小时" : (((calculateCount * (int)NextRingDelay_NumericUpDown.Value) / 1000) >= 60) ? ((calculateCount * (int)NextRingDelay_NumericUpDown.Value) / 60000) + " 分钟" : ((calculateCount * (int)NextRingDelay_NumericUpDown.Value) / 1000) + " 秒";
+                time = (((calculateCount * (int)NextRingDelay_NumericUpDown.Value) / 60000 / 60) >= 24) ? (((calculateCount * (int)NextRingDelay_NumericUpDown.Value) / 60000 / 60) / 24) + " 天" : time;
+                if (MessageBox.Show("此操作预计需要约 " + time + "\n\n是否继续？", "请注意！", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.No)
                 {
                     // User canceld, exit void.
                     return;
@@ -5614,10 +5745,10 @@ namespace CoreKeeperInventoryEditor
                 MapRendering_TextProgressBar.Maximum = calculateCount; // Set the progress bar total to the total required points to complete.
                 MapRendering_TextProgressBar.Step = 1;
                 MapRendering_TextProgressBar.Value = 0;
-                MapRendering_TextProgressBar.CustomText = "0.00% | Current Radius: 0";
+                MapRendering_TextProgressBar.CustomText = "0.00% | 当前半径：0";
 
                 // Change button to indicate loading.
-                AutoMapRenderer_Button.Text = "Loading...";
+                AutoMapRenderer_Button.Text = "加载中...";
                 AutoMapRenderer_Button.Enabled = false;
                 AutoMapRenderer_Button.Visible = false;
                 CancelOperation_Button.Visible = true;
@@ -5694,7 +5825,7 @@ namespace CoreKeeperInventoryEditor
 
                     // Progress the progress bar.
                     MapRendering_TextProgressBar.PerformStep();
-                    MapRendering_TextProgressBar.CustomText = decimal.Parse((stepsCompleted / (decimal)((decimal)calculateCount / 100)).ToString("0.00")).ToString() + "% | Current Radius: " + (int)StartRadius_NumericUpDown.Value;
+                    MapRendering_TextProgressBar.CustomText = decimal.Parse((stepsCompleted / (decimal)((decimal)calculateCount / 100)).ToString("0.00")).ToString() + "% | 当前半径：" + (int)StartRadius_NumericUpDown.Value;
 
                     // Add a long cooldown.
                     await Task.Delay(10000);
@@ -5720,7 +5851,7 @@ namespace CoreKeeperInventoryEditor
                         cancelRenderingOperation = false;
                         AutoMapRenderer_Button.Enabled = true;
                         AutoMapRenderer_Button.Visible = true;
-                        AutoMapRenderer_Button.Text = "Auto Map Renderer";
+                        AutoMapRenderer_Button.Text = "自动地图渲染";
                         CancelOperation_Button.Visible = false; // Hide cancel button.
                         PauseOperation_Button.Enabled = false;
                         MapRendering_GroupBox.Enabled = true;
@@ -5765,7 +5896,7 @@ namespace CoreKeeperInventoryEditor
 
                         // Progress the progress bar.
                         MapRendering_TextProgressBar.PerformStep();
-                        MapRendering_TextProgressBar.CustomText = decimal.Parse((stepsCompleted / (decimal)((decimal)calculateCount / 100)).ToString("0.00")).ToString() + "% | Current Radius: " + r;
+                        MapRendering_TextProgressBar.CustomText = decimal.Parse((stepsCompleted / (decimal)((decimal)calculateCount / 100)).ToString("0.00")).ToString() + "% | 当前半径：" + r;
 
                         // Add a cooldown.
                         await Task.Delay((int)NextRingDelay_NumericUpDown.Value);
@@ -5791,7 +5922,7 @@ namespace CoreKeeperInventoryEditor
                             cancelRenderingOperation = false;
                             AutoMapRenderer_Button.Enabled = true;
                             AutoMapRenderer_Button.Visible = true;
-                            AutoMapRenderer_Button.Text = "Auto Map Renderer";
+                            AutoMapRenderer_Button.Text = "自动地图渲染";
                             CancelOperation_Button.Visible = false; // Hide cancel button.
                             MapRendering_GroupBox.Enabled = true;
 
@@ -5836,7 +5967,7 @@ namespace CoreKeeperInventoryEditor
 
                         // Progress the progress bar.
                         MapRendering_TextProgressBar.PerformStep();
-                        MapRendering_TextProgressBar.CustomText = decimal.Parse((stepsCompleted / (decimal)((decimal)calculateCount / 100)).ToString("0.00")).ToString() + "% | Current Radius: " + r;
+                        MapRendering_TextProgressBar.CustomText = decimal.Parse((stepsCompleted / (decimal)((decimal)calculateCount / 100)).ToString("0.00")).ToString() + "% | 当前半径：" + r;
 
                         // Add a cooldown.
                         await Task.Delay((int)NextRingDelay_NumericUpDown.Value);
@@ -5862,7 +5993,7 @@ namespace CoreKeeperInventoryEditor
                             cancelRenderingOperation = false;
                             AutoMapRenderer_Button.Enabled = true;
                             AutoMapRenderer_Button.Visible = true;
-                            AutoMapRenderer_Button.Text = "Auto Map Renderer";
+                            AutoMapRenderer_Button.Text = "自动地图渲染";
                             CancelOperation_Button.Visible = false; // Hide cancel button.
                             MapRendering_GroupBox.Enabled = true;
 
@@ -5914,14 +6045,14 @@ namespace CoreKeeperInventoryEditor
                         TimeSpan timeDifferenceCrashed = finishTimeCrashed - startTime;
 
                         // Show error message.
-                        MessageBox.Show("The Core Keeper process was no longer found!\rRecord your progress!\r\rTask ran for " + timeDifferenceCrashed.Days + " day(s), " + timeDifferenceCrashed.Hours + " hour(s), " + timeDifferenceCrashed.Minutes + " minute(s), " + timeDifferenceCrashed.Seconds + " seconds.\r\r~" + (stepSize * stepSize) * count + " tiles have been rendered.", "Render Map", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                        MessageBox.Show("Core Keeper 进程已不再存在！\r请记录当前进度！\r\r任务运行了 " + timeDifferenceCrashed.Days + " 天 " + timeDifferenceCrashed.Hours + " 小时 " + timeDifferenceCrashed.Minutes + " 分钟 " + timeDifferenceCrashed.Seconds + " 秒。\r\r约 " + (stepSize * stepSize) * count + " 个地图格已渲染。", "地图渲染", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
 
                         // Reenable controls.
                         MapRendering_GroupBox.Enabled = true;
                         cancelRenderingOperation = false;
                         AutoMapRenderer_Button.Enabled = true;
                         AutoMapRenderer_Button.Visible = true;
-                        AutoMapRenderer_Button.Text = "Auto Map Renderer";
+                        AutoMapRenderer_Button.Text = "自动地图渲染";
                         CancelOperation_Button.Visible = false; // Hide cancel button.
                         MapRendering_GroupBox.Enabled = true;
 
@@ -5947,7 +6078,7 @@ namespace CoreKeeperInventoryEditor
                 cancelRenderingOperation = false;
                 AutoMapRenderer_Button.Enabled = true;
                 AutoMapRenderer_Button.Visible = true;
-                AutoMapRenderer_Button.Text = "Auto Map Renderer";
+                AutoMapRenderer_Button.Text = "自动地图渲染";
                 CancelOperation_Button.Visible = false; // Hide cancel button.
                 PauseOperation_Button.Enabled = false;
                 MapRendering_TextProgressBar.Visible = false;
@@ -6024,7 +6155,7 @@ namespace CoreKeeperInventoryEditor
                 if (MemLib.OpenProcess("CoreKeeper"))
                 {
                     // Game is still running.
-                    MessageBox.Show("Task ran for " + timeDifference.Days + " day(s), " + timeDifference.Hours + " hour(s), " + timeDifference.Minutes + " minute(s), " + timeDifference.Seconds + " seconds.\r\r~" + (stepSize * stepSize) * count + " tiles have been rendered.", "Render Map", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                    MessageBox.Show("任务运行了 " + timeDifference.Days + " 天 " + timeDifference.Hours + " 小时 " + timeDifference.Minutes + " 分钟 " + timeDifference.Seconds + " 秒。\r\r约 " + (stepSize * stepSize) * count + " 个地图格已渲染。", "地图渲染", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                 }
                 else
                 {
@@ -6034,7 +6165,7 @@ namespace CoreKeeperInventoryEditor
             }
             catch (Exception p)
             {
-                MessageBox.Show("An error occurred and was caught!\n\n" + p.ToString(), "Render Map", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("发生错误，已捕获！\n\n" + p.ToString(), "地图渲染", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
         #endregion // End render map.
@@ -6592,14 +6723,14 @@ namespace CoreKeeperInventoryEditor
             if (WorldInformation_TextBox.Text == "")
             {
                 // Display error message.
-                MessageBox.Show("You must type the world name you wish to use!!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先输入要使用的世界名称！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -6617,14 +6748,14 @@ namespace CoreKeeperInventoryEditor
                 if (WorldInformation_TextBox.Text == "")
                 {
                     // Display error message.
-                    MessageBox.Show("You must type the world name you wish to use!!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("请先输入要使用的世界名称！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
                 // Open the process and check if it was successful before the AoB scan.
                 if (!MemLib.OpenProcess("CoreKeeper"))
                 {
-                    MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
@@ -6823,14 +6954,14 @@ namespace CoreKeeperInventoryEditor
             if (WorldInformation_TextBox.Text == "" && worldName == "")
             {
                 // Display error message.
-                MessageBox.Show("You must type the world name you wish to use!!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先输入要使用的世界名称！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -6841,7 +6972,7 @@ namespace CoreKeeperInventoryEditor
             WorldInformation_ProgressBar.Value = 10;
 
             // Change button to indicate loading.
-            GetWorldInformation_Button.Text = "Loading...";
+            GetWorldInformation_Button.Text = "加载中...";
             WorldInformation_GroupBox.Enabled = false;
 
             // Reset world properties.
@@ -6877,7 +7008,7 @@ namespace CoreKeeperInventoryEditor
                 WorldInformation_ProgressBar.Visible = false;
 
                 // Rename button back to default.
-                GetWorldInformation_Button.Text = "Get Information";
+                GetWorldInformation_Button.Text = "获取信息";
 
                 // Re-enable button.
                 WorldInformation_GroupBox.Enabled = true;
@@ -6891,10 +7022,10 @@ namespace CoreKeeperInventoryEditor
                 // Display error message.
                 // MessageBox.Show("Unable to find the world information!!\rTry playing within the world for a few minuites.", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 WorldInformation_DataGridView.DefaultCellStyle.SelectionBackColor = Color.Red;
-                WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("ERROR:", "No information was found!!")));
+                WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("错误：", "未找到世界信息！")));
                 WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("", "")));
-                WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("Tips:", "1) Load the world and play for a few minutes.")));
-                WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("", "2) Ensure the spelling of your world is correct.")));
+                WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("提示：", "1) 请加载该世界并游玩几分钟。")));
+                WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("", "2) 请确认世界名称拼写正确。")));
                 return;
             }
 
@@ -6966,41 +7097,37 @@ namespace CoreKeeperInventoryEditor
                         }
 
                         // Add the information to the datagridview.
-                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("Address:", baseJsonAddress)));
-                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("Name:", name)));
-                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("GUID:", string.IsNullOrEmpty(guid) ? "N/A" : guid)));
-                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("seedString:", string.IsNullOrEmpty(seedString) ? "N/A" : seedString)));
-                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("Seed:", seed == "0" ? "None (new world? reload!)" : seed)));
-                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("Crystals:", string.IsNullOrWhiteSpace(activatedCrystals) ? "0,0,0" : activatedCrystals)));
-                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("Year:", year)));
-                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("Month:", CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(int.Parse(month) + 1))));
-                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("Day:", day)));
-                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("iconIndex:", iconIndex)));
+                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => AddWorldInformationRow("Address:", baseJsonAddress)));
+                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => AddWorldInformationRow("Name:", name)));
+                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => AddWorldInformationRow("GUID:", string.IsNullOrEmpty(guid) ? "N/A" : guid)));
+                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => AddWorldInformationRow("seedString:", string.IsNullOrEmpty(seedString) ? "N/A" : seedString)));
+                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => AddWorldInformationRow("Seed:", seed == "0" ? "None (new world? reload!)" : seed)));
+                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => AddWorldInformationRow("Crystals:", string.IsNullOrWhiteSpace(activatedCrystals) ? "0,0,0" : activatedCrystals)));
+                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => AddWorldInformationRow("Year:", year)));
+                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => AddWorldInformationRow("Month:", CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(int.Parse(month) + 1))));
+                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => AddWorldInformationRow("Day:", day)));
+                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => AddWorldInformationRow("iconIndex:", iconIndex)));
 
                         // Get the mode text.
-                        string modeString = "Standard";
-                        if (mode == "0") modeString = "Standard";
-                        else if (mode == "1") modeString = "Hard";
-                        else if (mode == "2") modeString = "Creative";
-                        else if (mode == "3") modeString = "Hard Creative";
-                        else if (mode == "4") modeString = "Casual";
-                        else if (mode == "5") modeString = "Hard Casual";
-                        else if (mode == "6") modeString = "Creative Casual";
-                        else if (mode == "7") modeString = "Hard Creative Casual";
-                        else modeString = "Unknown";
+                        int modeIndex;
+                        bool hasModeIndex = int.TryParse(mode, NumberStyles.Integer, CultureInfo.InvariantCulture, out modeIndex);
+                        string modeString = hasModeIndex
+                            ? GetWorldDifficultyEnglishName(modeIndex)
+                            : "Unknown";
 
                         // Add the information to the datagridview.
-                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("Mode:", modeString)));
-                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("bossesKilled:", string.IsNullOrEmpty(bossesKilled) ? "N/A" : bossesKilled)));
-                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("generationType:", string.IsNullOrEmpty(worldGenerationType) ? "N/A" : worldGenerationType)));
-                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("generationSettings:", string.IsNullOrEmpty(worldGenerationSettings) ? "Default" : worldGenerationSettings)));
-                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("nextNewContentBundle:", string.IsNullOrEmpty(nextNewContentBundle) ? "N/A" : nextNewContentBundle)));
-                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("activatedContentBundles:", string.IsNullOrEmpty(activatedContentBundles) ? "N/A" : activatedContentBundles)));
+                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => AddWorldInformationRow("Mode:", modeString)));
+                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => AddWorldInformationRow("bossesKilled:", string.IsNullOrEmpty(bossesKilled) ? "N/A" : bossesKilled)));
+                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => AddWorldInformationRow("generationType:", string.IsNullOrEmpty(worldGenerationType) ? "N/A" : worldGenerationType)));
+                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => AddWorldInformationRow("generationSettings:", string.IsNullOrEmpty(worldGenerationSettings) ? "Default" : worldGenerationSettings)));
+                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => AddWorldInformationRow("nextNewContentBundle:", string.IsNullOrEmpty(nextNewContentBundle) ? "N/A" : nextNewContentBundle)));
+                        WorldInformation_DataGridView.Invoke((MethodInvoker)(() => AddWorldInformationRow("activatedContentBundles:", string.IsNullOrEmpty(activatedContentBundles) ? "N/A" : activatedContentBundles)));
 
                         #region Adjust Controls
 
                         // Toggle controls based on world difficulty.
-                        WorldDifficulty_ComboBox.SelectedIndex = int.Parse(mode);
+                        if (hasModeIndex && IsWorldDifficultyModeIndex(modeIndex))
+                            WorldDifficulty_ComboBox.SelectedIndex = modeIndex;
 
                         // Set seed.
                         // numericUpDown22.Value = (string.IsNullOrEmpty(seed) ? (string.IsNullOrEmpty(seedString) ? 0 : int.Parse(seedString)) : (seed == "0") ? (string.IsNullOrEmpty(seedString) ? 0 : int.Parse(seedString)) : int.Parse(seed));
@@ -7050,10 +7177,10 @@ namespace CoreKeeperInventoryEditor
             if (!foundData)
             {
                 WorldInformation_DataGridView.DefaultCellStyle.SelectionBackColor = Color.Red;
-                WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("ERROR:", "No information was found!!")));
+                WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("错误：", "未找到世界信息！")));
                 WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("", "")));
-                WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("Tips:", "1) Load the world and play for a few minutes.")));
-                WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("", "2) Ensure the spelling of your world is correct.")));
+                WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("提示：", "1) 请加载该世界并游玩几分钟。")));
+                WorldInformation_DataGridView.Invoke((MethodInvoker)(() => WorldInformation_DataGridView.Rows.Add("", "2) 请确认世界名称拼写正确。")));
             }
 
             // Process completed, run finishing tasks.
@@ -7061,7 +7188,7 @@ namespace CoreKeeperInventoryEditor
             WorldInformation_ProgressBar.Visible = false;
 
             // Rename button back to default.
-            GetWorldInformation_Button.Text = "Get Information";
+            GetWorldInformation_Button.Text = "获取信息";
             WorldInformation_GroupBox.Enabled = true;
         }
         #endregion // End get world information.
@@ -7074,21 +7201,21 @@ namespace CoreKeeperInventoryEditor
             // Ensure the datagridview is populated.
             if (WorldInformation_DataGridView == null || WorldInformation_DataGridView.Rows.Count == 0)
             {
-                MessageBox.Show("You first need to get the world information!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先获取世界信息！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Ensure pointers are found.
             if (AoBScanResultsWorldData == null)
             {
-                MessageBox.Show("You need to first scan for the World Information addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描世界信息地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -7102,21 +7229,21 @@ namespace CoreKeeperInventoryEditor
             // Ensure the datagridview is populated.
             if (WorldInformation_DataGridView == null || WorldInformation_DataGridView.Rows.Count == 0)
             {
-                MessageBox.Show("You first need to get the world information!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先获取世界信息！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Ensure pointers are found.
             if (AoBScanResultsWorldData == null)
             {
-                MessageBox.Show("You need to first scan for the World Information addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描世界信息地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -7127,34 +7254,25 @@ namespace CoreKeeperInventoryEditor
             WorldInformation_ProgressBar.Value = 10;
 
             // Change button to indicate loading.
-            ChangeDifficulty_Button.Text = "Loading...";
+            ChangeDifficulty_Button.Text = "加载中...";
             if (AoBScanResultsWorldSeedIconMode == null) // Only hide the groupbox if address is not null.
                 WorldInformation_GroupBox.Enabled = false;
 
             // Get the seed, icon, and mode values from datagrid.
             int seedRowIndex = -1;
-            DataGridViewRow seedRow = WorldInformation_DataGridView.Rows
-                .Cast<DataGridViewRow>()
-                .Where(r => r.Cells[0].Value.ToString().Equals("Seed:"))
-                .First();
+            DataGridViewRow seedRow = FindWorldInformationRow("Seed:");
             seedRowIndex = seedRow.Index;
             int iconRowIndex = -1;
-            DataGridViewRow iconRow = WorldInformation_DataGridView.Rows
-                .Cast<DataGridViewRow>()
-                .Where(r => r.Cells[0].Value.ToString().Equals("iconIndex:"))
-                .First();
+            DataGridViewRow iconRow = FindWorldInformationRow("iconIndex:");
             iconRowIndex = iconRow.Index;
             int modeRowIndex = -1;
-            DataGridViewRow modeRow = WorldInformation_DataGridView.Rows
-                .Cast<DataGridViewRow>()
-                .Where(r => r.Cells[0].Value.ToString().Equals("Mode:"))
-                .First();
+            DataGridViewRow modeRow = FindWorldInformationRow("Mode:");
             modeRowIndex = modeRow.Index;
 
             // Define uint from world variables.
             uint worldSeed = uint.Parse(WorldInformation_DataGridView.Rows[seedRowIndex].Cells[1].Value.ToString());
             uint worldIcon = uint.Parse(WorldInformation_DataGridView.Rows[iconRowIndex].Cells[1].Value.ToString());
-            uint worldMode = (uint)WorldDifficulty_ComboBox.FindString(WorldInformation_DataGridView.Rows[modeRowIndex].Cells[1].Value.ToString());
+            uint worldMode = (uint)GetWorldDifficultyModeIndex(WorldInformation_DataGridView.Rows[modeRowIndex].Cells[1].Value?.ToString());
 
             // Convert uInt to hex 4 bytes.
             // Credits to Matthew Watson on stackoverflow: https://stackoverflow.com/a/58708490/8667430
@@ -7172,7 +7290,7 @@ namespace CoreKeeperInventoryEditor
                 WorldInformation_ProgressBar.Visible = false;
 
                 // Rename button back to default.
-                ChangeDifficulty_Button.Text = "Change difficulty";
+                ChangeDifficulty_Button.Text = "修改难度";
 
                 // Re-enable button.
                 WorldInformation_GroupBox.Enabled = true;
@@ -7181,10 +7299,10 @@ namespace CoreKeeperInventoryEditor
                 AoBScanResultsWorldSeedIconMode = null;
 
                 // Display error message.
-                MessageBox.Show("Unable to find the correct addresses!!/RLoad the world and play for a few minuites.", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("无法找到正确的地址！\n\n请加载该世界并游玩几分钟。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            else if (AoBScanResultsWorldSeedIconMode.Count() > 1 && MessageBox.Show(AoBScanResultsWorldSeedIconMode.Count().ToString() + " addresses have been found!\n\nThis typically happens when another world contains the same information.\nContinuing will overwrite both worlds' data.\n\nWould you like to proceed anyways?", "World Properties Editor", MessageBoxButtons.YesNo) == DialogResult.No) // More then one found.
+            else if (AoBScanResultsWorldSeedIconMode.Count() > 1 && MessageBox.Show("找到 " + AoBScanResultsWorldSeedIconMode.Count().ToString() + " 个地址！\n\n这通常表示另一个世界包含相同的世界属性数据。\n如果继续，可能会同时覆盖多个世界的数据。\n\n仍要继续吗？", "世界属性编辑器", MessageBoxButtons.YesNo) == DialogResult.No) // More then one found.
             {
                 // User wishes not to continue.
                 // Reset progress bar.
@@ -7192,7 +7310,7 @@ namespace CoreKeeperInventoryEditor
                 WorldInformation_ProgressBar.Visible = false;
 
                 // Rename button back to default.
-                ChangeDifficulty_Button.Text = "Change difficulty";
+                ChangeDifficulty_Button.Text = "修改难度";
 
                 // Re-enable button.
                 WorldInformation_GroupBox.Enabled = true;
@@ -7205,6 +7323,8 @@ namespace CoreKeeperInventoryEditor
             // Update the progress bar. // Use 90 as we already progressed to 10.
             WorldInformation_ProgressBar.Step = 90 / AoBScanResultsWorldSeedIconMode.Count();
 
+            int appliedModeIndex = (difficulty == -1) ? WorldDifficulty_ComboBox.SelectedIndex : difficulty;
+
             // Iterate through each found address.
             foreach (long res in AoBScanResultsWorldSeedIconMode)
             {
@@ -7213,8 +7333,7 @@ namespace CoreKeeperInventoryEditor
                 string modeAddress = BigInteger.Add(BigInteger.Parse(res.ToString("X").ToString(), NumberStyles.HexNumber), BigInteger.Parse("8", NumberStyles.Integer)).ToString("X");
 
                 // Get the new mode.
-                string modeType = WorldDifficulty_ComboBox.SelectedIndex.ToString();
-                modeType = (difficulty == -1) ? modeType : difficulty.ToString(); // Check if mode override was selected.
+                string modeType = appliedModeIndex.ToString(CultureInfo.InvariantCulture);
 
                 // Set the new mode value. // Convert ASCII text to hex.
 
@@ -7226,26 +7345,17 @@ namespace CoreKeeperInventoryEditor
 
             // Update datagridview.
             // Get the mode text.
-            string modeString = "Standard";
-            if (WorldDifficulty_ComboBox.SelectedIndex.ToString() == "0") modeString = "Standard";
-            else if (WorldDifficulty_ComboBox.SelectedIndex.ToString() == "1") modeString = "Hard";
-            else if (WorldDifficulty_ComboBox.SelectedIndex.ToString() == "2") modeString = "Creative";
-            else if (WorldDifficulty_ComboBox.SelectedIndex.ToString() == "3") modeString = "Hard Creative";
-            else if (WorldDifficulty_ComboBox.SelectedIndex.ToString() == "4") modeString = "Casual";
-            else if (WorldDifficulty_ComboBox.SelectedIndex.ToString() == "5") modeString = "Hard Casual";
-            else if (WorldDifficulty_ComboBox.SelectedIndex.ToString() == "6") modeString = "Creative Casual";
-            else if (WorldDifficulty_ComboBox.SelectedIndex.ToString() == "7") modeString = "Hard Creative Casual";
-            else modeString = "Unknown";
+            string modeString = GetWorldDifficultyEnglishName(appliedModeIndex);
 
             // Change the datagridviews mode data.
-            WorldInformation_DataGridView.Rows[modeRowIndex].Cells[1].Value = (difficulty == -1) ? modeString : modeString + " - " + difficulty.ToString(); // Mod string will auto detect the correct string.
+            WorldInformation_DataGridView.Rows[modeRowIndex].Cells[1].Value = modeString;
 
             // Update the progress bar.
             WorldInformation_ProgressBar.Value = 100;
             WorldInformation_ProgressBar.Visible = false;
 
             // Rename button back to default.
-            ChangeDifficulty_Button.Text = "Change difficulty";
+            ChangeDifficulty_Button.Text = "修改难度";
             WorldInformation_GroupBox.Enabled = true;
 
             // Refresh address.
@@ -7261,21 +7371,21 @@ namespace CoreKeeperInventoryEditor
             // Ensure the datagridview is populated.
             if (WorldInformation_DataGridView == null || WorldInformation_DataGridView.Rows.Count == 0)
             {
-                MessageBox.Show("You first need to get the world information!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先获取世界信息！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Ensure pointers are found.
             if (AoBScanResultsWorldData == null)
             {
-                MessageBox.Show("You need to first scan for the World Information addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描世界信息地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -7289,21 +7399,21 @@ namespace CoreKeeperInventoryEditor
             // Ensure the datagridview is populated.
             if (WorldInformation_DataGridView == null || WorldInformation_DataGridView.Rows.Count == 0)
             {
-                MessageBox.Show("You first need to get the world information!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先获取世界信息！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Ensure pointers are found.
             if (AoBScanResultsWorldData == null)
             {
-                MessageBox.Show("You need to first scan for the World Information addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描世界信息地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -7314,34 +7424,25 @@ namespace CoreKeeperInventoryEditor
             WorldInformation_ProgressBar.Value = 10;
 
             // Change button to indicate loading.
-            ChangeSeed_Button.Text = "Loading...";
+            ChangeSeed_Button.Text = "加载中...";
             if (AoBScanResultsWorldSeedIconMode == null) // Only hide the groupbox if address is not null.
                 WorldInformation_GroupBox.Enabled = false;
 
             // Get the seed, icon, and mode values from datagrid.
             int seedRowIndex = -1;
-            DataGridViewRow seedRow = WorldInformation_DataGridView.Rows
-                .Cast<DataGridViewRow>()
-                .Where(r => r.Cells[0].Value.ToString().Equals("Seed:"))
-                .First();
+            DataGridViewRow seedRow = FindWorldInformationRow("Seed:");
             seedRowIndex = seedRow.Index;
             int iconRowIndex = -1;
-            DataGridViewRow iconRow = WorldInformation_DataGridView.Rows
-                .Cast<DataGridViewRow>()
-                .Where(r => r.Cells[0].Value.ToString().Equals("iconIndex:"))
-                .First();
+            DataGridViewRow iconRow = FindWorldInformationRow("iconIndex:");
             iconRowIndex = iconRow.Index;
             int modeRowIndex = -1;
-            DataGridViewRow modeRow = WorldInformation_DataGridView.Rows
-                .Cast<DataGridViewRow>()
-                .Where(r => r.Cells[0].Value.ToString().Equals("Mode:"))
-                .First();
+            DataGridViewRow modeRow = FindWorldInformationRow("Mode:");
             modeRowIndex = modeRow.Index;
 
             // Define uint from world variables.
             uint worldSeed = uint.Parse(WorldInformation_DataGridView.Rows[seedRowIndex].Cells[1].Value.ToString());
             uint worldIcon = uint.Parse(WorldInformation_DataGridView.Rows[iconRowIndex].Cells[1].Value.ToString());
-            uint worldMode = (uint)WorldDifficulty_ComboBox.FindString(WorldInformation_DataGridView.Rows[modeRowIndex].Cells[1].Value.ToString());
+            uint worldMode = (uint)GetWorldDifficultyModeIndex(WorldInformation_DataGridView.Rows[modeRowIndex].Cells[1].Value?.ToString());
 
             // Convert uInt to hex 4 bytes.
             // Credits to Matthew Watson on stackoverflow: https://stackoverflow.com/a/58708490/8667430
@@ -7358,7 +7459,7 @@ namespace CoreKeeperInventoryEditor
                 WorldInformation_ProgressBar.Visible = false;
 
                 // Rename button back to default.
-                ChangeSeed_Button.Text = "Change Seed";
+                ChangeSeed_Button.Text = "修改种子";
 
                 // Re-enable button.
                 WorldInformation_GroupBox.Enabled = true;
@@ -7367,10 +7468,10 @@ namespace CoreKeeperInventoryEditor
                 AoBScanResultsWorldSeedIconMode = null;
 
                 // Display error message.
-                MessageBox.Show("Unable to find the correct addresses!!/RLoad the world and play for a few minuites.", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("无法找到正确的地址！\n\n请加载该世界并游玩几分钟。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            else if (AoBScanResultsWorldSeedIconMode.Count() > 1 && MessageBox.Show(AoBScanResultsWorldSeedIconMode.Count().ToString() + " addresses have been found!\n\nThis typically happens when another world contains the same information.\nContinuing will overwrite both worlds' data.\n\nWould you like to proceed anyways?", "World Properties Editor", MessageBoxButtons.YesNo) == DialogResult.No) // More then one found.
+            else if (AoBScanResultsWorldSeedIconMode.Count() > 1 && MessageBox.Show("找到 " + AoBScanResultsWorldSeedIconMode.Count().ToString() + " 个地址！\n\n这通常表示另一个世界包含相同的世界属性数据。\n如果继续，可能会同时覆盖多个世界的数据。\n\n仍要继续吗？", "世界属性编辑器", MessageBoxButtons.YesNo) == DialogResult.No) // More then one found.
             {
                 // User wishes not to continue.
                 // Reset progress bar.
@@ -7378,7 +7479,7 @@ namespace CoreKeeperInventoryEditor
                 WorldInformation_ProgressBar.Visible = false;
 
                 // Rename button back to default.
-                ChangeSeed_Button.Text = "Change Seed";
+                ChangeSeed_Button.Text = "修改种子";
 
                 // Re-enable button.
                 WorldInformation_GroupBox.Enabled = true;
@@ -7432,7 +7533,7 @@ namespace CoreKeeperInventoryEditor
             WorldInformation_ProgressBar.Visible = false;
 
             // Rename button back to default.
-            ChangeSeed_Button.Text = "Change Seed";
+            ChangeSeed_Button.Text = "修改种子";
             WorldInformation_GroupBox.Enabled = true;
 
             // Refresh address.
@@ -7448,21 +7549,21 @@ namespace CoreKeeperInventoryEditor
             // Ensure the datagridview is populated.
             if (WorldInformation_DataGridView == null || WorldInformation_DataGridView.Rows.Count == 0)
             {
-                MessageBox.Show("You first need to get the world information!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先获取世界信息！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Ensure pointers are found.
             if (AoBScanResultsWorldData == null)
             {
-                MessageBox.Show("You need to first scan for the World Information addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描世界信息地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -7476,21 +7577,21 @@ namespace CoreKeeperInventoryEditor
             // Ensure the datagridview is populated.
             if (WorldInformation_DataGridView == null || WorldInformation_DataGridView.Rows.Count == 0)
             {
-                MessageBox.Show("You first need to get the world information!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先获取世界信息！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Ensure pointers are found.
             if (AoBScanResultsWorldData == null)
             {
-                MessageBox.Show("You need to first scan for the World Information addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描世界信息地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -7501,34 +7602,25 @@ namespace CoreKeeperInventoryEditor
             WorldInformation_ProgressBar.Value = 10;
 
             // Change button to indicate loading.
-            ChangeIcon_Button.Text = "Loading...";
+            ChangeIcon_Button.Text = "加载中...";
             if (AoBScanResultsWorldSeedIconMode == null) // Only hide the groupbox if address is not null.
                 WorldInformation_GroupBox.Enabled = false;
 
             // Get the seed, icon, and mode values from datagrid.
             int seedRowIndex = -1;
-            DataGridViewRow seedRow = WorldInformation_DataGridView.Rows
-                .Cast<DataGridViewRow>()
-                .Where(r => r.Cells[0].Value.ToString().Equals("Seed:"))
-                .First();
+            DataGridViewRow seedRow = FindWorldInformationRow("Seed:");
             seedRowIndex = seedRow.Index;
             int iconRowIndex = -1;
-            DataGridViewRow iconRow = WorldInformation_DataGridView.Rows
-                .Cast<DataGridViewRow>()
-                .Where(r => r.Cells[0].Value.ToString().Equals("iconIndex:"))
-                .First();
+            DataGridViewRow iconRow = FindWorldInformationRow("iconIndex:");
             iconRowIndex = iconRow.Index;
             int modeRowIndex = -1;
-            DataGridViewRow modeRow = WorldInformation_DataGridView.Rows
-                .Cast<DataGridViewRow>()
-                .Where(r => r.Cells[0].Value.ToString().Equals("Mode:"))
-                .First();
+            DataGridViewRow modeRow = FindWorldInformationRow("Mode:");
             modeRowIndex = modeRow.Index;
 
             // Define uint from world variables.
             uint worldSeed = uint.Parse(WorldInformation_DataGridView.Rows[seedRowIndex].Cells[1].Value.ToString());
             uint worldIcon = uint.Parse(WorldInformation_DataGridView.Rows[iconRowIndex].Cells[1].Value.ToString());
-            uint worldMode = (uint)WorldDifficulty_ComboBox.FindString(WorldInformation_DataGridView.Rows[modeRowIndex].Cells[1].Value.ToString());
+            uint worldMode = (uint)GetWorldDifficultyModeIndex(WorldInformation_DataGridView.Rows[modeRowIndex].Cells[1].Value?.ToString());
 
             // Convert uInt to hex 4 bytes.
             // Credits to Matthew Watson on stackoverflow: https://stackoverflow.com/a/58708490/8667430
@@ -7546,7 +7638,7 @@ namespace CoreKeeperInventoryEditor
                 WorldInformation_ProgressBar.Visible = false;
 
                 // Rename button back to default.
-                ChangeIcon_Button.Text = "Change Icon";
+                ChangeIcon_Button.Text = "修改图标";
 
                 // Re-enable button.
                 WorldInformation_GroupBox.Enabled = true;
@@ -7555,10 +7647,10 @@ namespace CoreKeeperInventoryEditor
                 AoBScanResultsWorldSeedIconMode = null;
 
                 // Display error message.
-                MessageBox.Show("Unable to find the correct addresses!!/RLoad the world and play for a few minutes.", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("无法找到正确的地址！\n\n请加载该世界并游玩几分钟。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            else if (AoBScanResultsWorldSeedIconMode.Count() > 1 && MessageBox.Show(AoBScanResultsWorldSeedIconMode.Count().ToString() + " addresses have been found!\n\nThis typically happens when another world contains the same information.\nContinuing will overwrite both worlds' data.\n\nWould you like to proceed anyways?", "World Properties Editor", MessageBoxButtons.YesNo) == DialogResult.No) // More then one found.
+            else if (AoBScanResultsWorldSeedIconMode.Count() > 1 && MessageBox.Show("找到 " + AoBScanResultsWorldSeedIconMode.Count().ToString() + " 个地址！\n\n这通常表示另一个世界包含相同的世界属性数据。\n如果继续，可能会同时覆盖多个世界的数据。\n\n仍要继续吗？", "世界属性编辑器", MessageBoxButtons.YesNo) == DialogResult.No) // More then one found.
             {
                 // User wishes not to continue.
                 // Reset progress bar.
@@ -7566,7 +7658,7 @@ namespace CoreKeeperInventoryEditor
                 WorldInformation_ProgressBar.Visible = false;
 
                 // Rename button back to default.
-                ChangeIcon_Button.Text = "Change Icon";
+                ChangeIcon_Button.Text = "修改图标";
 
                 // Re-enable button.
                 WorldInformation_GroupBox.Enabled = true;
@@ -7606,7 +7698,7 @@ namespace CoreKeeperInventoryEditor
             WorldInformation_ProgressBar.Visible = false;
 
             // Rename button back to default.
-            ChangeIcon_Button.Text = "Change Icon";
+            ChangeIcon_Button.Text = "修改图标";
             WorldInformation_GroupBox.Enabled = true;
 
             // Refresh address.
@@ -7622,21 +7714,21 @@ namespace CoreKeeperInventoryEditor
             // Ensure the datagridview is populated.
             if (WorldInformation_DataGridView == null || WorldInformation_DataGridView.Rows.Count == 0)
             {
-                MessageBox.Show("You first need to get the world information!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先获取世界信息！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Ensure pointers are found.
             if (AoBScanResultsWorldData == null)
             {
-                MessageBox.Show("You need to first scan for the World Information addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描世界信息地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -7650,21 +7742,21 @@ namespace CoreKeeperInventoryEditor
             // Ensure the datagridview is populated.
             if (WorldInformation_DataGridView == null || WorldInformation_DataGridView.Rows.Count == 0)
             {
-                MessageBox.Show("You first need to get the world information!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先获取世界信息！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Ensure pointers are found.
             if (AoBScanResultsWorldData == null)
             {
-                MessageBox.Show("You need to first scan for the World Information addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描世界信息地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -7675,28 +7767,19 @@ namespace CoreKeeperInventoryEditor
             WorldInformation_ProgressBar.Value = 10;
 
             // Change button to indicate loading.
-            ChangeDate_Button.Text = "Loading...";
+            ChangeDate_Button.Text = "加载中...";
             if (AoBScanResultsWorldCreationDate == null) // Only hide the groupbox if address is not null.
                 WorldInformation_GroupBox.Enabled = false;
 
             // Get the seed, icon, and mode values from datagrid.
             int yearRowIndex = -1;
-            DataGridViewRow yearRow = WorldInformation_DataGridView.Rows
-                .Cast<DataGridViewRow>()
-                .Where(r => r.Cells[0].Value.ToString().Equals("Year:"))
-                .First();
+            DataGridViewRow yearRow = FindWorldInformationRow("Year:");
             yearRowIndex = yearRow.Index;
             int monthRowIndex = -1;
-            DataGridViewRow monthRow = WorldInformation_DataGridView.Rows
-                .Cast<DataGridViewRow>()
-                .Where(r => r.Cells[0].Value.ToString().Equals("Month:"))
-                .First();
+            DataGridViewRow monthRow = FindWorldInformationRow("Month:");
             monthRowIndex = monthRow.Index;
             int dayRowIndex = -1;
-            DataGridViewRow dayRow = WorldInformation_DataGridView.Rows
-                .Cast<DataGridViewRow>()
-                .Where(r => r.Cells[0].Value.ToString().Equals("Day:"))
-                .First();
+            DataGridViewRow dayRow = FindWorldInformationRow("Day:");
             dayRowIndex = dayRow.Index;
 
             // Define uint from world variables.
@@ -7720,7 +7803,7 @@ namespace CoreKeeperInventoryEditor
                 WorldInformation_ProgressBar.Visible = false;
 
                 // Rename button back to default.
-                ChangeDate_Button.Text = "Change Date";
+                ChangeDate_Button.Text = "修改日期";
 
                 // Re-enable button.
                 WorldInformation_GroupBox.Enabled = true;
@@ -7729,10 +7812,10 @@ namespace CoreKeeperInventoryEditor
                 AoBScanResultsWorldCreationDate = null;
 
                 // Display error message.
-                MessageBox.Show("Unable to find the correct addresses!!\n\nLoad the world and play for a few minutes.", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("无法找到正确的地址！\n\n请加载该世界并游玩几分钟。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            else if (AoBScanResultsWorldCreationDate.Count() > 1 && MessageBox.Show(AoBScanResultsWorldCreationDate.Count().ToString() + " addresses have been found!\n\nThis typically happens when another world contains the same information.\nContinuing will overwrite both worlds' data.\n\nWould you like to proceed anyways?", "World Properties Editor", MessageBoxButtons.YesNo) == DialogResult.No) // More then one found.
+            else if (AoBScanResultsWorldCreationDate.Count() > 1 && MessageBox.Show("找到 " + AoBScanResultsWorldCreationDate.Count().ToString() + " 个地址！\n\n这通常表示另一个世界包含相同的世界属性数据。\n如果继续，可能会同时覆盖多个世界的数据。\n\n仍要继续吗？", "世界属性编辑器", MessageBoxButtons.YesNo) == DialogResult.No) // More then one found.
             {
                 // User wishes not to continue.
                 // Reset progress bar.
@@ -7740,7 +7823,7 @@ namespace CoreKeeperInventoryEditor
                 WorldInformation_ProgressBar.Visible = false;
 
                 // Rename button back to default.
-                ChangeDate_Button.Text = "Change Date";
+                ChangeDate_Button.Text = "修改日期";
 
                 // Re-enable button.
                 WorldInformation_GroupBox.Enabled = true;
@@ -7790,7 +7873,7 @@ namespace CoreKeeperInventoryEditor
             WorldInformation_ProgressBar.Visible = false;
 
             // Rename button back to default.
-            ChangeDate_Button.Text = "Change Date";
+            ChangeDate_Button.Text = "修改日期";
             WorldInformation_GroupBox.Enabled = true;
 
             // Refresh address.
@@ -7806,21 +7889,21 @@ namespace CoreKeeperInventoryEditor
             // Ensure the datagridview is populated.
             if (WorldInformation_DataGridView == null || WorldInformation_DataGridView.Rows.Count == 0)
             {
-                MessageBox.Show("You first need to get the world information!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先获取世界信息！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Ensure pointers are found.
             if (AoBScanResultsWorldData == null)
             {
-                MessageBox.Show("You need to first scan for the World Information addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描世界信息地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -7834,21 +7917,21 @@ namespace CoreKeeperInventoryEditor
             // Ensure the datagridview is populated.
             if (WorldInformation_DataGridView == null || WorldInformation_DataGridView.Rows.Count == 0)
             {
-                MessageBox.Show("You first need to get the world information!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先获取世界信息！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             // Ensure pointers are found.
             if (AoBScanResultsWorldData == null)
             {
-                MessageBox.Show("You need to first scan for the World Information addresses!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描世界信息地址！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -7859,26 +7942,17 @@ namespace CoreKeeperInventoryEditor
             WorldInformation_ProgressBar.Value = 10;
 
             // Change button to indicate loading.
-            ChangeCrystals_Button.Text = "Loading...";
+            ChangeCrystals_Button.Text = "加载中...";
             if (AoBScanResultsWorldActivatedCrystals == null) // Only hide the groupbox if address is not null.
                 WorldInformation_GroupBox.Enabled = false;
 
             // Get the crystal values from datagrid.
             int crystalRowIndex = -1;
-            DataGridViewRow crystalOneRow = WorldInformation_DataGridView.Rows
-                .Cast<DataGridViewRow>()
-                .Where(r => r.Cells[0].Value.ToString().Equals("Crystals:"))
-                .First();
+            DataGridViewRow crystalOneRow = FindWorldInformationRow("Crystals:");
             string crystalOne = string.Join(" ", BitConverter.GetBytes(uint.Parse((WorldInformation_DataGridView.Rows[crystalOneRow.Index].Cells[1].Value.ToString().Split(',').ElementAtOrDefault(0) != null) ? (WorldInformation_DataGridView.Rows[crystalOneRow.Index].Cells[1].Value.ToString().Split(',')[0] != "") ? WorldInformation_DataGridView.Rows[crystalOneRow.Index].Cells[1].Value.ToString().Split(',')[0] : "0" : "0")).Select(b => b.ToString("X2")));
-            DataGridViewRow crystalTwoRow = WorldInformation_DataGridView.Rows
-                .Cast<DataGridViewRow>()
-                .Where(r => r.Cells[0].Value.ToString().Equals("Crystals:"))
-                .First();
+            DataGridViewRow crystalTwoRow = FindWorldInformationRow("Crystals:");
             string crystalTwo = string.Join(" ", BitConverter.GetBytes(uint.Parse((WorldInformation_DataGridView.Rows[crystalTwoRow.Index].Cells[1].Value.ToString().Split(',').ElementAtOrDefault(1) != null) ? (WorldInformation_DataGridView.Rows[crystalTwoRow.Index].Cells[1].Value.ToString().Split(',')[1] != "") ? WorldInformation_DataGridView.Rows[crystalTwoRow.Index].Cells[1].Value.ToString().Split(',')[1] : "0" : "0")).Select(b => b.ToString("X2")));
-            DataGridViewRow crystalThreeRow = WorldInformation_DataGridView.Rows
-                .Cast<DataGridViewRow>()
-                .Where(r => r.Cells[0].Value.ToString().Equals("Crystals:"))
-                .First();
+            DataGridViewRow crystalThreeRow = FindWorldInformationRow("Crystals:");
             string crystalThree = string.Join(" ", BitConverter.GetBytes(uint.Parse((WorldInformation_DataGridView.Rows[crystalThreeRow.Index].Cells[1].Value.ToString().Split(',').ElementAtOrDefault(2) != null) ? (WorldInformation_DataGridView.Rows[crystalThreeRow.Index].Cells[1].Value.ToString().Split(',')[2] != "") ? WorldInformation_DataGridView.Rows[crystalThreeRow.Index].Cells[1].Value.ToString().Split(',')[2] : "0" : "0")).Select(b => b.ToString("X2")));
 
             // Save the row index.
@@ -7905,7 +7979,7 @@ namespace CoreKeeperInventoryEditor
                 WorldInformation_ProgressBar.Visible = false;
 
                 // Rename button back to default.
-                ChangeCrystals_Button.Text = "Change Crystals";
+                ChangeCrystals_Button.Text = "修改水晶";
 
                 // Re-enable button.
                 WorldInformation_GroupBox.Enabled = true;
@@ -7914,10 +7988,10 @@ namespace CoreKeeperInventoryEditor
                 AoBScanResultsWorldActivatedCrystals = null;
 
                 // Display error message.
-                MessageBox.Show("Unable to find the correct addresses!!/RLoad the world and play for a few minutes.", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("无法找到正确的地址！\n\n请加载该世界并游玩几分钟。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            else if (AoBScanResultsWorldActivatedCrystals.Count() > 1 && MessageBox.Show(AoBScanResultsWorldActivatedCrystals.Count().ToString() + " addresses have been found!\n\nThis typically happens when another world contains the same information.\nContinuing will overwrite both worlds' data.\n\nWould you like to proceed anyways?", "World Properties Editor", MessageBoxButtons.YesNo) == DialogResult.No) // More then one found.
+            else if (AoBScanResultsWorldActivatedCrystals.Count() > 1 && MessageBox.Show("找到 " + AoBScanResultsWorldActivatedCrystals.Count().ToString() + " 个地址！\n\n这通常表示另一个世界包含相同的世界属性数据。\n如果继续，可能会同时覆盖多个世界的数据。\n\n仍要继续吗？", "世界属性编辑器", MessageBoxButtons.YesNo) == DialogResult.No) // More then one found.
             {
                 // User wishes not to continue.
                 // Reset progress bar.
@@ -7925,7 +7999,7 @@ namespace CoreKeeperInventoryEditor
                 WorldInformation_ProgressBar.Visible = false;
 
                 // Rename button back to default.
-                ChangeCrystals_Button.Text = "Change Crystals";
+                ChangeCrystals_Button.Text = "修改水晶";
 
                 // Re-enable button.
                 WorldInformation_GroupBox.Enabled = true;
@@ -7985,7 +8059,7 @@ namespace CoreKeeperInventoryEditor
             WorldInformation_ProgressBar.Visible = false;
 
             // Rename button back to default.
-            ChangeCrystals_Button.Text = "Change Crystals";
+            ChangeCrystals_Button.Text = "修改水晶";
             WorldInformation_GroupBox.Enabled = true;
 
             // Refresh address.
@@ -8410,20 +8484,20 @@ namespace CoreKeeperInventoryEditor
         public static readonly (string command, string description)[] commands = new (string, string)[]
         {
             // ~~Inventory~~
-            ("item [type] (amount) (variation)",    "Give the player an item."),
+            ("item [type] (amount) (variation)",    "给予玩家一个物品。"),
 
             // ~~Player~~
-            ("godmode",                             "Toggle invincibility."),
-            ("noclip",                              "Toggle no clipping."),
-            ("tp [x] [y]",                          "Teleport to a location."),
+            ("godmode",                             "切换无敌。"),
+            ("noclip",                              "切换穿墙。"),
+            ("tp [x] [y]",                          "传送到指定位置。"),
 
             // ~~World~~
-            ("clearground",                         "Remove ground items."),
-            ("mode [worldName] [difficulty]",       "Change the world difficulty."),
+            ("clearground",                         "移除地面物品。"),
+            ("mode [worldName] [difficulty]",       "修改世界难度。"),
 
             // ~~Misc~~
-            ("help (page)",                         "Display a list of commands."),
-            ("cls",                                 "Clear the console.")
+            ("help (page)",                         "显示命令列表。"),
+            ("cls",                                 "清空控制台。")
         };
         #endregion
 
@@ -8437,7 +8511,7 @@ namespace CoreKeeperInventoryEditor
             // Open the process and check if it was successful before the AoB scan.
             if (!MemLib.OpenProcess("CoreKeeper"))
             {
-                MessageBox.Show("Process Is Not Found or Open!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到或无法打开 Core Keeper 进程。", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -8446,7 +8520,7 @@ namespace CoreKeeperInventoryEditor
             {
                 // Disable / reset some controls.
                 chatEnabled = false;
-                EnableChatCommands_Button.Text = "Enable";
+                EnableChatCommands_Button.Text = "启用";
                 EnableChatCommands_Button.Enabled = true;
                 ChatCommands_ProgressBar.Value = 0;
                 chatTimer.Stop();
@@ -8463,7 +8537,7 @@ namespace CoreKeeperInventoryEditor
 
                 // Name button to indicate loading.
                 ChatCommands_ProgressBar.Value = 10;
-                EnableChatCommands_Button.Text = "Loading..";
+                EnableChatCommands_Button.Text = "加载中...";
                 EnableChatCommands_Button.Enabled = false;
 
                 // AoB scan and store it in AoBScanResults. We specify our start and end address regions to decrease scan time.
@@ -8476,7 +8550,7 @@ namespace CoreKeeperInventoryEditor
                 {
                     // Disable / reset some controls.
                     chatEnabled = false;
-                    EnableChatCommands_Button.Text = "Enable";
+                    EnableChatCommands_Button.Text = "启用";
                     EnableChatCommands_Button.Enabled = true;
                     ChatCommands_ProgressBar.Value = 0;
                     chatTimer.Stop();
@@ -8484,21 +8558,21 @@ namespace CoreKeeperInventoryEditor
                     // groupBox6.Enabled = true;
 
                     // Display error message.
-                    MessageBox.Show("You must type \"/chat\" in the player chat first!!", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("请先在玩家聊天框中输入 \"/chat\"！", errorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
                 // Name button to indicate loading finished.
-                EnableChatCommands_Button.Text = "Disable";
+                EnableChatCommands_Button.Text = "禁用";
                 EnableChatCommands_Button.Enabled = true;
 
                 // Reset richtextbox.
-                string stringBuilder = "Welcome to the chat commands! Available CMDS are below.\n\n" +
+                string stringBuilder = "欢迎使用聊天命令！可用命令如下。\n\n" +
                     CommandReader.ReadCommands(15, 1) +
                     "------------------------------------------------------------------------------------------------------------------\n";
 
                 ChatCommands_RichTextBox.Text = stringBuilder;
-                ChatCommands_RichTextBox.AppendText("Any captured chat messages will appear here.\n" +
+                ChatCommands_RichTextBox.AppendText("捕获到的聊天消息会显示在这里。\n" +
                     "------------------------------------------------------------------------------------------------------------------\n");
                 ChatCommands_RichTextBox.ScrollToCaret();
 
@@ -8580,7 +8654,7 @@ namespace CoreKeeperInventoryEditor
 
                                 if (AoBScanResultsInventory == null)
                                 {
-                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "ERROR: You need to first scan for the Inventory addresses!", UseOverlay_CheckBox.Checked);
+                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "ERROR: 请先扫描物品栏地址！", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
                                     return;
                                 }
@@ -8608,7 +8682,7 @@ namespace CoreKeeperInventoryEditor
 
                                     if (match == null)
                                     {
-                                        RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, $"ERROR: Item '{itemInput}' not found!", UseOverlay_CheckBox.Checked);
+                                        RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, $"ERROR: 未找到物品 '{itemInput}'！", UseOverlay_CheckBox.Checked);
                                         return;
                                     }
 
@@ -8680,7 +8754,7 @@ namespace CoreKeeperInventoryEditor
                                 if (!MemLib.OpenProcess("CoreKeeper"))
                                 {
                                     // Log events.
-                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[Godmode] ERROR: Process Is Not Found or Open!", UseOverlay_CheckBox.Checked);
+                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[Godmode] ERROR: 未找到或无法打开 Core Keeper 进程。", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
                                     return;
                                 }
@@ -8689,7 +8763,7 @@ namespace CoreKeeperInventoryEditor
                                 if (AoBScanResultsPlayerTools == null)
                                 {
                                     // Display message.
-                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "ERROR: You need to first scan for the Player addresses!", UseOverlay_CheckBox.Checked);
+                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "ERROR: 请先扫描玩家地址！", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
                                     return;
                                 }
@@ -8715,7 +8789,7 @@ namespace CoreKeeperInventoryEditor
                                     playersGodmodeTimer.Start();
 
                                     // Display message to ingame console before clearing.
-                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[Godmode] Enabled!", UseOverlay_CheckBox.Checked);
+                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[Godmode] 已启用！", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
 
                                     // End chat command.
@@ -8733,7 +8807,7 @@ namespace CoreKeeperInventoryEditor
                                     playersGodmodeTimer.Stop();
 
                                     // Display message to ingame console before clearing.
-                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[Godmode] Disabled!", UseOverlay_CheckBox.Checked);
+                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[Godmode] 已禁用！", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
 
                                     // End chat command.
@@ -8771,7 +8845,7 @@ namespace CoreKeeperInventoryEditor
                                 if (!MemLib.OpenProcess("CoreKeeper"))
                                 {
                                     // Log events.
-                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[Noclip] ERROR: Process Is Not Found or Open!", UseOverlay_CheckBox.Checked);
+                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[Noclip] ERROR: 未找到或无法打开 Core Keeper 进程。", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
                                     return;
                                 }
@@ -8780,7 +8854,7 @@ namespace CoreKeeperInventoryEditor
                                 if (AoBScanResultsPlayerTools == null)
                                 {
                                     // Display message.
-                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "ERROR: You need to first scan for the Player addresses!", UseOverlay_CheckBox.Checked);
+                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "ERROR: 请先扫描玩家地址！", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
                                     return;
                                 }
@@ -8814,7 +8888,7 @@ namespace CoreKeeperInventoryEditor
                                     playersNoclipTimer.Start();
 
                                     // Display message to ingame console before clearing.
-                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[Noclip] Enabled!", UseOverlay_CheckBox.Checked);
+                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[Noclip] 已启用！", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
 
                                     // End chat command.
@@ -8838,7 +8912,7 @@ namespace CoreKeeperInventoryEditor
                                     MemLib.WriteMemory(noclipAddress, "int", noclipOriginalValue); // Overwrite new value.
 
                                     // Display message to ingame console before clearing.
-                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[Noclip] Disabled!", UseOverlay_CheckBox.Checked);
+                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[Noclip] 已禁用！", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
 
                                     // End chat command.
@@ -8876,7 +8950,7 @@ namespace CoreKeeperInventoryEditor
                                 if (xLocation == "" || yLocation == "")
                                 {
                                     // Log events.
-                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[TP] CMD ERROR: You need to specify both X & Y coordinates!", UseOverlay_CheckBox.Checked);
+                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[TP] CMD ERROR: 请同时指定 X 和 Y 坐标！", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
                                     return;
                                 }
@@ -8885,7 +8959,7 @@ namespace CoreKeeperInventoryEditor
                                 if (!MemLib.OpenProcess("CoreKeeper"))
                                 {
                                     // Log events.
-                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[TP] ERROR: Process Is Not Found or Open!", UseOverlay_CheckBox.Checked);
+                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[TP] ERROR: 未找到或无法打开 Core Keeper 进程。", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
                                     return;
                                 }
@@ -8894,7 +8968,7 @@ namespace CoreKeeperInventoryEditor
                                 if (AoBScanResultsPlayerLocation == null)
                                 {
                                     // Display message.
-                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "ERROR: You need to first scan for the Teleport Player addresses!", UseOverlay_CheckBox.Checked);
+                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "ERROR: 请先扫描玩家传送地址！", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
                                     return;
                                 }
@@ -8914,7 +8988,7 @@ namespace CoreKeeperInventoryEditor
                                 }
 
                                 // Display message to ingame console before clearing.
-                                RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[TP] Teleported Player to: {X: " + xLocation + ", Y: " + yLocation + "}.", UseOverlay_CheckBox.Checked);
+                                RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[TP] 已将玩家传送到：{X: " + xLocation + ", Y: " + yLocation + "}。", UseOverlay_CheckBox.Checked);
                                 ChatCommands_RichTextBox.ScrollToCaret();
 
                                 // End chat command.
@@ -8943,7 +9017,7 @@ namespace CoreKeeperInventoryEditor
                                 // Prevent further entries this loop.
                                 firstRun = false;
 
-                                ChatCommands_RichTextBox.AppendText(currentCommand + " - Loading please wait.." + Environment.NewLine);
+                                ChatCommands_RichTextBox.AppendText(currentCommand + " - 正在加载，请稍候..." + Environment.NewLine);
                                 ChatCommands_RichTextBox.ScrollToCaret();
 
                                 // Check if brute force mode is enabled.
@@ -8967,9 +9041,9 @@ namespace CoreKeeperInventoryEditor
                                 {
                                     // Display error message.
                                     if (BruteForceTrash_CheckBox.Checked)
-                                        RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[ClearGround_BruteForce] Failed to find any addresses. No ground items found!!", UseOverlay_CheckBox.Checked);
+                                        RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[ClearGround_BruteForce] 未找到任何地址。没有发现地面物品！！", UseOverlay_CheckBox.Checked);
                                     else
-                                        RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[ClearGround] You must throw at least one torch on the ground!!", UseOverlay_CheckBox.Checked);
+                                        RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[ClearGround] 请先在地上丢至少一个火把！！", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
                                     return;
                                 }
@@ -8978,7 +9052,7 @@ namespace CoreKeeperInventoryEditor
                                 await RemoveGroundItemsAsync();
 
                                 // Log events.
-                                RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[ClearGround] Ground items cleared!", UseOverlay_CheckBox.Checked);
+                                RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[ClearGround] 已清除地面物品！", UseOverlay_CheckBox.Checked);
                                 ChatCommands_RichTextBox.ScrollToCaret();
 
                                 // End chat command.
@@ -9015,7 +9089,7 @@ namespace CoreKeeperInventoryEditor
                                 if (worldName == "" || mode == "")
                                 {
                                     // Log events.
-                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[WorldMode] CMD ERROR: /mode [worldName] [difficulty = 'normal' or 'hard']", UseOverlay_CheckBox.Checked);
+                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[WorldMode] CMD ERROR: 用法：/mode [worldName] [difficulty = 'normal' or 'hard']", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
                                     return;
                                 }
@@ -9024,7 +9098,7 @@ namespace CoreKeeperInventoryEditor
                                 if (!MemLib.OpenProcess("CoreKeeper"))
                                 {
                                     // Log events.
-                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[WorldMode] ERROR: Process Is Not Found or Open!", UseOverlay_CheckBox.Checked);
+                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[WorldMode] ERROR: 未找到或无法打开 Core Keeper 进程。", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
                                     return;
                                 }
@@ -9033,7 +9107,7 @@ namespace CoreKeeperInventoryEditor
                                 if (AoBScanResultsWorldData == null)
                                 {
                                     // Display message.
-                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "ERROR: You need to first scan for the World Information addresses!", UseOverlay_CheckBox.Checked);
+                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "ERROR: 请先扫描世界信息地址！", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
                                     return;
                                 }
@@ -9048,7 +9122,7 @@ namespace CoreKeeperInventoryEditor
                                     ChangeWorldDifficulty(0);
 
                                     // Log events.
-                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[WorldMode] Difficulty set to normal!", UseOverlay_CheckBox.Checked);
+                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[WorldMode] 难度已设置为 normal！", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
                                 }
                                 else if (mode.ToLower() == "hard")
@@ -9057,7 +9131,7 @@ namespace CoreKeeperInventoryEditor
                                     ChangeWorldDifficulty(1);
 
                                     // Log events.
-                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[WorldMode] Difficulty set to hard!", UseOverlay_CheckBox.Checked);
+                                    RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[WorldMode] 难度已设置为 hard！", UseOverlay_CheckBox.Checked);
                                     ChatCommands_RichTextBox.ScrollToCaret();
                                 }
                             }
@@ -9085,7 +9159,7 @@ namespace CoreKeeperInventoryEditor
                                 firstRun = false;
 
                                 // Display message to ingame console before clearing.
-                                RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[Help] Help command was issued!", false);
+                                RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[Help] 已显示帮助命令！", false);
                                 ChatCommands_RichTextBox.ScrollToCaret();
 
                                 // Handle overlay differently.
@@ -9128,11 +9202,11 @@ namespace CoreKeeperInventoryEditor
                                 firstRun = false;
 
                                 // Display message to ingame console before clearing.
-                                RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[ClearConsole] Console log was cleared!", UseOverlay_CheckBox.Checked);
+                                RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "[ClearConsole] 控制台日志已清空！", UseOverlay_CheckBox.Checked);
                                 ChatCommands_RichTextBox.ScrollToCaret();
 
                                 // Reset richtextbox.
-                                ChatCommands_RichTextBox.Text = "Any captured chat messages will appear here.\n" +
+                                ChatCommands_RichTextBox.Text = "捕获到的聊天消息会显示在这里。\n" +
                                     "------------------------------------------------------------------------------------------------------------------\n";
                             }
 
@@ -9167,7 +9241,7 @@ namespace CoreKeeperInventoryEditor
                             MemLib.WriteMemory(baseAddress, "bytes", string.Join(" ", Enumerable.Repeat("00", currentCommand.Split(' ')[0].Length)));
 
                             // Display error message.
-                            RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "'" + currentCommand.Split(' ')[0] + "' is not recognized as an command.", UseOverlay_CheckBox.Checked);
+                            RichTextBoxExtensions.AppendUniqueText(ChatCommands_RichTextBox, "'" + currentCommand.Split(' ')[0] + "' 不是可识别的命令。", UseOverlay_CheckBox.Checked);
                             ChatCommands_RichTextBox.ScrollToCaret();
 
                             // End loop.
@@ -9447,7 +9521,7 @@ namespace CoreKeeperInventoryEditor
                         string slot2Variation = BigInteger.Add(BigInteger.Parse(baseAddress, NumberStyles.HexNumber), BigInteger.Parse("24", NumberStyles.Integer)).ToString("X");
 
                         // Add New Item
-                        MemLib.WriteMemory(slot2Item, "int", MemLib.ReadInt(slot2Item).ToString()); // Write item type 
+                        MemLib.WriteMemory(slot2Item, "int", MemLib.ReadInt(slot2Item).ToString()); // Write item type
                         MemLib.WriteMemory(slot2Amount, "int", MemLib.ReadInt(slot2Amount).ToString()); // Write item amount
                         MemLib.WriteMemory(slot2Variation, "int", itemVariation.ToString()); // Write item variation
                     }
@@ -9672,12 +9746,12 @@ namespace CoreKeeperInventoryEditor
         private void ResetControls_Button_Click(object sender, EventArgs e)
         {
             // Ask user if they are sure to reset all controls.
-            if (MessageBox.Show("Are you sure you wish to reset all form controls?", "Reset All Controls", MessageBoxButtons.YesNo) == DialogResult.Yes)
+            if (MessageBox.Show("确定要重置所有窗口控件设置吗？\n\n这会把已保存的界面设置、背景、地图渲染参数和相关子窗口设置恢复为默认值。", "重置所有控件", MessageBoxButtons.YesNo) == DialogResult.Yes)
             {
                 #region Main Form
 
                 try
-                { 
+                {
                     // Backgrounds.
                     for (int i = 0; i < _contentPages.Length; i++)                                              // Clear all saved backgrounds & in‑memory counters.
                     {
@@ -9686,16 +9760,16 @@ namespace CoreKeeperInventoryEditor
                         _contentPages[i].BackgroundImage = null;
                     }
 
-                    // Set the first tab back to the default image. 
+                    // Set the first tab back to the default image.
                     if (_skinFiles[0].Length > 1)
                         SetSkin(0, 0);                                                                          // Loads skinFiles[0][0], advances counter.
-    
+
                     // Main controls.
                     MaxRadius_NumericUpDown.Value       = GetDefault<decimal>("MapRenderingMax");               // Map rendering max radius.
                     StartRadius_NumericUpDown.Value     = (decimal)GetDefault<int>("MapRenderingStart");        // Map rendering start radius.
                     CastDelay_NumericUpDown.Value       = GetDefault<decimal>("FishingCast");                   // Fishing bot casting delay.
                     FishingPadding_NumericUpDown.Value  = GetDefault<decimal>("FishingPadding");                // Fishing bot padding delay.
-    
+
                     // World properties console.
                     WorldInformation_DataGridView.RowsDefaultCellStyle.ForeColor            = Color.Snow;
                     WorldInformation_DataGridView.AlternatingRowsDefaultCellStyle.ForeColor = Color.Snow;
@@ -9706,23 +9780,23 @@ namespace CoreKeeperInventoryEditor
                     Settings.Default.ConsoleForeColor   = Color.Snow;
                     ColorSample_Button.ForeColor        = Color.Snow;
                     ColorSample_Button.BackColor        = Color.Snow;
-    
+
                     // Dev tools.
                     DevToolsDelay_NumericUpDown.Value   = (decimal)GetDefault<int>("DevToolDelay");             // Dev tool operation delay.
                     RadialMoveScale_NumericUpDown.Value = GetDefault<decimal>("RadialMoveScale");               // Auto render maps radialMoveScale.
-    
+
                     AlwaysOnTop_CheckBox.Checked        = GetDefault<bool>("TopMost");                          // Set as top most.
                     AppPriority_ComboBox.SelectedIndex  = GetDefault<int>("ProcessPriorityIndex");              // Set the priority.
                     FormOpacity_TrackBar.Value          = GetDefault<int>("FormOpacity");                       // Set the form opacity.
-    
+
                     // UI theme.
                     DarkMode_CheckBox.Checked           = (GetDefault<ThemeMode>("UITheme") == ThemeMode.Dark); // Theme dark / light mode.
-    
+
                     CornerRadius_NumericUpDown.Value    = GetDefault<int>("UICornerRadius");                    // Theme corner radius.
                     TitleBarHeight_NumericUpDown.Value  = GetDefault<int>("UITitleBarHeight");                  // Theme title bar height.
                     BorderSize_NumericUpDown.Value      = GetDefault<int>("UIBorderSize");                      // Theme border size.
                     ShowIcon_CheckBox.Checked           = GetDefault<bool>("UIShowIcon");                       // Theme show icon.
-    
+
                     // UI corners:
                     Corner c                            = GetDefault<Corner>("UICorners");                      // Set each corner checkbox.
                     TopLeftCorner_CheckBox.Checked      = c.HasFlag(Corner.TopLeft);
@@ -9732,8 +9806,8 @@ namespace CoreKeeperInventoryEditor
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"There was an issue tying to reset one or more control(s) from the 'Main Form'!" +
-                        $"\n\n{ex}", "Reset All Controls", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show($"重置 'Main Form' 的一个或多个控件时出现问题！" +
+                        $"\n\n{ex}", "重置所有控件", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 #endregion
 
@@ -9751,8 +9825,8 @@ namespace CoreKeeperInventoryEditor
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"There was an issue tying to reset one or more control(s) from the 'Chunk Viewer'!" +
-                        $"\n\n{ex}", "Reset All Controls", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show($"重置 'Chunk Viewer' 的一个或多个控件时出现问题！" +
+                        $"\n\n{ex}", "重置所有控件", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 #endregion
 
@@ -9761,7 +9835,7 @@ namespace CoreKeeperInventoryEditor
                 Settings.Default.Save();                                                                        // Keep the reset values next run.
 
                 // Display completed message.
-                MessageBox.Show("All controls have been reset!", "Reset All Controls", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("所有控件已重置！", "重置所有控件", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
@@ -9829,7 +9903,7 @@ namespace CoreKeeperInventoryEditor
             if (Enum.TryParse<ProcessPriorityClass>(AppPriority_ComboBox.SelectedItem.ToString().Replace(" ", ""), out priority))
             {
                 // Double check if the player wishes to enable this.
-                if (Settings.Default.ProcessPriorityIndex != 0 && priority == ProcessPriorityClass.RealTime && MessageBox.Show("Are you sure you wish to enable real time priority?\n\nThis setting may cause your PC to freeze while memory scanning or performing some operations.", "Enable Real Time Priority:", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.No)
+                if (Settings.Default.ProcessPriorityIndex != 0 && priority == ProcessPriorityClass.RealTime && MessageBox.Show("确定要启用实时优先级吗？\n\n实时优先级可能在内存扫描或执行某些操作时导致系统卡死，鼠标和键盘也可能短时间无响应。\n\n仅在你清楚风险时继续。", "启用实时优先级：", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.No)
                 {
                     // User canceld, revert changes.
                     AppPriority_ComboBox.SelectedIndex = Settings.Default.ProcessPriorityIndex;

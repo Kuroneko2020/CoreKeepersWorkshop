@@ -120,7 +120,13 @@ REM Clean Release Files
 REM ============================================================
 DEL /F /Q /S "%ReleaseDir%\*.xml" >NUL 2>&1
 DEL /F /Q /S "%ReleaseDir%\*.pdb" >NUL 2>&1
-DEL /F /Q /S "%ReleaseDir%\*.config" >NUL 2>&1
+
+REM ============================================================
+REM Copy License / Readme Files
+REM ============================================================
+IF EXIST "%RootDir%LICENSE" COPY /Y "%RootDir%LICENSE" "%ReleaseDir%\%FileName%\" >NUL
+IF EXIST "%RootDir%README.md" COPY /Y "%RootDir%README.md" "%ReleaseDir%\%FileName%\" >NUL
+IF EXIST "%RootDir%README.zh-CN.md" COPY /Y "%RootDir%README.zh-CN.md" "%ReleaseDir%\%FileName%\" >NUL
 
 REM ============================================================
 REM Create ZIP Release

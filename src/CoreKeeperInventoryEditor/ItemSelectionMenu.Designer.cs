@@ -555,7 +555,7 @@ namespace CoreKeeperInventoryEditor
             this.Search.Name = "Search";
             this.Search.Size = new System.Drawing.Size(1228, 572);
             this.Search.TabIndex = 15;
-            this.Search.Text = "Search";
+            this.Search.Text = "搜索";
             this.Search.UseVisualStyleBackColor = true;
             // 
             // listViewSearch
@@ -578,7 +578,7 @@ namespace CoreKeeperInventoryEditor
             this.RemoveItem_Button.Name = "RemoveItem_Button";
             this.RemoveItem_Button.Size = new System.Drawing.Size(80, 22);
             this.RemoveItem_Button.TabIndex = 9;
-            this.RemoveItem_Button.Text = "Remove Item";
+            this.RemoveItem_Button.Text = "移除物品";
             this.RemoveItem_Button.UseVisualStyleBackColor = true;
             this.RemoveItem_Button.Click += new System.EventHandler(this.RemoveItem_Button_Click);
             // 
@@ -589,7 +589,7 @@ namespace CoreKeeperInventoryEditor
             this.CustomAmount_Button.Name = "CustomAmount_Button";
             this.CustomAmount_Button.Size = new System.Drawing.Size(99, 22);
             this.CustomAmount_Button.TabIndex = 0;
-            this.CustomAmount_Button.Text = "Custom Amount:";
+            this.CustomAmount_Button.Text = "自定义数量：";
             this.CustomAmount_Button.UseVisualStyleBackColor = true;
             // 
             // CustomAmount_NumericUpDown
@@ -615,7 +615,7 @@ namespace CoreKeeperInventoryEditor
             this.CustomID_Button.Name = "CustomID_Button";
             this.CustomID_Button.Size = new System.Drawing.Size(75, 22);
             this.CustomID_Button.TabIndex = 3;
-            this.CustomID_Button.Text = "Custom ID:";
+            this.CustomID_Button.Text = "自定义 ID：";
             this.CustomID_Button.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.CustomID_Button.UseVisualStyleBackColor = true;
             this.CustomID_Button.Click += new System.EventHandler(this.CustomID_Button_Click);
@@ -644,7 +644,7 @@ namespace CoreKeeperInventoryEditor
             this.Search_Button.Name = "Search_Button";
             this.Search_Button.Size = new System.Drawing.Size(75, 22);
             this.Search_Button.TabIndex = 1;
-            this.Search_Button.Text = "Search";
+            this.Search_Button.Text = "搜索";
             this.Search_Button.UseVisualStyleBackColor = true;
             this.Search_Button.Click += new System.EventHandler(this.Search_Button_Click);
             // 
@@ -675,7 +675,7 @@ namespace CoreKeeperInventoryEditor
             this.ItemVariant_Button.Name = "ItemVariant_Button";
             this.ItemVariant_Button.Size = new System.Drawing.Size(75, 22);
             this.ItemVariant_Button.TabIndex = 5;
-            this.ItemVariant_Button.Text = "Item Variant:";
+            this.ItemVariant_Button.Text = "变体：";
             this.ItemVariant_Button.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.ItemVariant_Button.UseVisualStyleBackColor = true;
             this.ItemVariant_Button.Click += new System.EventHandler(this.ItemVariant_Button_Click);
@@ -686,7 +686,7 @@ namespace CoreKeeperInventoryEditor
             this.OpenCookedFoodList_Button.Name = "OpenCookedFoodList_Button";
             this.OpenCookedFoodList_Button.Size = new System.Drawing.Size(143, 22);
             this.OpenCookedFoodList_Button.TabIndex = 11;
-            this.OpenCookedFoodList_Button.Text = "Open Cooked Food List";
+            this.OpenCookedFoodList_Button.Text = "打开料理列表";
             this.OpenCookedFoodList_Button.UseVisualStyleBackColor = true;
             this.OpenCookedFoodList_Button.Click += new System.EventHandler(this.OpenCookedFoodList_Button_Click);
             // 
@@ -696,7 +696,7 @@ namespace CoreKeeperInventoryEditor
             this.SkillType_Button.Name = "SkillType_Button";
             this.SkillType_Button.Size = new System.Drawing.Size(80, 22);
             this.SkillType_Button.TabIndex = 7;
-            this.SkillType_Button.Text = "Skill Type:";
+            this.SkillType_Button.Text = "技能组：";
             this.SkillType_Button.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             this.SkillType_Button.UseVisualStyleBackColor = true;
             this.SkillType_Button.Click += new System.EventHandler(this.SkillType_Button_Click);

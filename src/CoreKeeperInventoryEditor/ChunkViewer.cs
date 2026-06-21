@@ -131,14 +131,14 @@ namespace CoreKeepersWorkshop
             };
 
             // Set tool texts.
-            toolTip.SetToolTip(HideMainForm_CheckBox,         "Hides the main form making usability much better.");
-            toolTip.SetToolTip(ShowEnemySpawnChunks_CheckBox, "Shows the chunks the game uses to spawn enemies.");
-            toolTip.SetToolTip(Debug_CheckBox,                "Hide or show debug tools.");
-            toolTip.SetToolTip(TranslateScale_NumericUpDown,  "Adjust the display area for the grid box.");
-            toolTip.SetToolTip(XAxisOffset_NumericUpDown,     "Adjust the forms x-axis size offset.");
-            toolTip.SetToolTip(YAxisOffset_NumericUpDown,     "Adjust the forms y-axis size offset.");
-            toolTip.SetToolTip(Opacity_TrackBar,              "Adjust the transparency of the form.");
-            toolTip.SetToolTip(Scale_TrackBar,                "Adjust the scale of the grid.");
+            toolTip.SetToolTip(HideMainForm_CheckBox,         "隐藏主窗口，方便操作区块查看器。");
+            toolTip.SetToolTip(ShowEnemySpawnChunks_CheckBox, "显示游戏用于敌人生成的区块网格。");
+            toolTip.SetToolTip(Debug_CheckBox,                "显示或隐藏调试工具。");
+            toolTip.SetToolTip(TranslateScale_NumericUpDown,  "调整网格框的显示区域。");
+            toolTip.SetToolTip(XAxisOffset_NumericUpDown,     "调整窗口 X 轴尺寸偏移。");
+            toolTip.SetToolTip(YAxisOffset_NumericUpDown,     "调整窗口 Y 轴尺寸偏移。");
+            toolTip.SetToolTip(Opacity_TrackBar,              "调整窗口透明度。");
+            toolTip.SetToolTip(Scale_TrackBar,                "调整区块网格缩放。");
             #endregion
 
             #region Set Form Locations
@@ -328,7 +328,7 @@ namespace CoreKeepersWorkshop
                 { } // Do nothing.
 
                 // Change text based on minimized window.
-                this.Text = "Chunk Viewer --> Pos [X: " + playerX + " Y: " + playerY + "]";
+                this.Text = "区块查看器 --> 位置 [X: " + playerX + " Y: " + playerY + "]";
 
                 // Define the point to draw.
                 playersPosition = new Vector2((float)(playerX * mapScale), (float)(playerY * mapScale));

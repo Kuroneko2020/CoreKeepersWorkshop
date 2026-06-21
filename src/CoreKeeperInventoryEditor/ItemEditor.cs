@@ -57,9 +57,28 @@ namespace CoreKeepersWorkshop
         // Item search entry used by the Quick Item Editor search box.
         private sealed class ItemSearchEntry
         {
-            public string Name { get; set; }
-            public int    Id   { get; set; }
-            public string Path { get; set; }
+            public string Name        { get; set; }
+            public string EnglishName { get; set; }
+            public string ChineseName { get; set; }
+            public string DisplayName
+            {
+                get
+                {
+                    string englishName = string.IsNullOrWhiteSpace(EnglishName) ? Name : EnglishName;
+
+                    if (string.IsNullOrWhiteSpace(ChineseName))
+                        return englishName;
+
+                    if (string.IsNullOrWhiteSpace(englishName))
+                        return ChineseName;
+
+                    return ChineseName + " (" + englishName + ")";
+                }
+            }
+            public int    Id          { get; set; }
+            public string Variation   { get; set; }
+            public string Skillset    { get; set; }
+            public string Path        { get; set; }
         }
 
         // Prevents TextChanged from firing while we are programmatically changing the search text.
@@ -104,10 +123,18 @@ namespace CoreKeepersWorkshop
             if (!int.TryParse(parts[1], out int id))
                 return null;
 
+            string variation = parts.Length >= 3 ? parts[2] : "";
+            string skillset = parts.Length >= 4 ? parts[3] : "";
+            string englishName = parts[0].Replace("_", " ");
+
             return new ItemSearchEntry
             {
                 Name = parts[0],
-                Id   = id,
+                EnglishName = englishName,
+                ChineseName = InventoryImageCache.GetChineseItemName(englishName, parts[1], variation, skillset),
+                Id = id,
+                Variation = variation,
+                Skillset = skillset,
                 Path = file
             };
         }
@@ -245,36 +272,36 @@ namespace CoreKeepersWorkshop
             };
 
             // Set tool texts.
-            toolTip.SetToolTip(ItemID_Label,                     "Click to toggle between Item ID and item name search.");
-            toolTip.SetToolTip(ItemID_NumericUpDown,             "Enter the ID you wish to add. Press enter when done.");
-            toolTip.SetToolTip(ItemID_SearchTextBox,             "Search by item name or item ID. Press Enter to select, or Escape to cancel.");
-            toolTip.SetToolTip(Quantity_NumericUpDown,           "Enter a custom item quantity. Press enter when done.");
-            toolTip.SetToolTip(VariationNumerical_NumericUpDown, "Enter a custom variant ID. Press enter when done.");
-            toolTip.SetToolTip(Variation1_NumericUpDown,         "Enter an ingredient one ID. Press enter when done.");
-            toolTip.SetToolTip(Variation2_NumericUpDown,         "Enter an ingredient two ID. Press enter when done.");
-            toolTip.SetToolTip(CustomQuantity1_NumericUpDown,    "Press the enter key when finished.");
-            toolTip.SetToolTip(CustomQuantity2_NumericUpDown,    "Press the enter key when finished.");
-            toolTip.SetToolTip(CustomQuantity3_NumericUpDown,    "Press the enter key when finished.");
-            toolTip.SetToolTip(CustomQuantity4_NumericUpDown,    "Press the enter key when finished.");
-            toolTip.SetToolTip(CustomQuantity5_NumericUpDown,    "Press the enter key when finished.");
-            toolTip.SetToolTip(Skillset_NumericUpDown,           "Enter a custom skillset ID. Either press enter when done or use the button.");
+            toolTip.SetToolTip(ItemID_Label,                     "点击在物品 ID 输入和物品名称搜索之间切换。");
+            toolTip.SetToolTip(ItemID_NumericUpDown,             "输入要添加的物品 ID。完成后按 Enter。");
+            toolTip.SetToolTip(ItemID_SearchTextBox,             "按物品名称或物品 ID 搜索。按 Enter 选择，按 Escape 取消。");
+            toolTip.SetToolTip(Quantity_NumericUpDown,           "输入自定义物品数量。完成后按 Enter。");
+            toolTip.SetToolTip(VariationNumerical_NumericUpDown, "输入自定义 variation ID。完成后按 Enter。");
+            toolTip.SetToolTip(Variation1_NumericUpDown,         "输入第一个食材 ID。完成后按 Enter。");
+            toolTip.SetToolTip(Variation2_NumericUpDown,         "输入第二个食材 ID。完成后按 Enter。");
+            toolTip.SetToolTip(CustomQuantity1_NumericUpDown,    "完成后按 Enter。");
+            toolTip.SetToolTip(CustomQuantity2_NumericUpDown,    "完成后按 Enter。");
+            toolTip.SetToolTip(CustomQuantity3_NumericUpDown,    "完成后按 Enter。");
+            toolTip.SetToolTip(CustomQuantity4_NumericUpDown,    "完成后按 Enter。");
+            toolTip.SetToolTip(CustomQuantity5_NumericUpDown,    "完成后按 Enter。");
+            toolTip.SetToolTip(Skillset_NumericUpDown,           "输入自定义 skillset ID。完成后按 Enter，或点击“完成”。");
 
-            toolTip.SetToolTip(Variation_Label,                  "Toggle the GUI between food / item variety.");
+            toolTip.SetToolTip(Variation_Label,                  "点击在普通 variation 和料理食材模式之间切换。");
 
-            toolTip.SetToolTip(ChangeRarity_Button,              "Change your food rarity. Press enter when done.");
-            toolTip.SetToolTip(Done_Button,                      "Finish editing the item.");
-            toolTip.SetToolTip(RemoveItem_Button,                "Remove the item from this inventory slot.");
-            toolTip.SetToolTip(CookedFoodList_Button,            "Open the food cookbook to easily search for food items.");
-            toolTip.SetToolTip(CustomQuantity1_Button,           "Quick change the items quantity. Right click to edit.");
-            toolTip.SetToolTip(CustomQuantity2_Button,           "Quick change the items quantity. Right click to edit.");
-            toolTip.SetToolTip(CustomQuantity3_Button,           "Quick change the items quantity. Right click to edit.");
-            toolTip.SetToolTip(CustomQuantity4_Button,           "Quick change the items quantity. Right click to edit.");
-            toolTip.SetToolTip(CustomQuantity5_Button,           "Quick change the items quantity. Right click to edit.");
-            toolTip.SetToolTip(SkillsetHelp_Button,              "Launch a guide on how to find skillset IDs.");
+            toolTip.SetToolTip(ChangeRarity_Button,              "切换当前料理的稀有度。完成后按 Enter。");
+            toolTip.SetToolTip(Done_Button,                      "完成物品编辑。");
+            toolTip.SetToolTip(RemoveItem_Button,                "从当前物品栏槽位移除这个物品。");
+            toolTip.SetToolTip(CookedFoodList_Button,            "打开料理列表，便于搜索料理物品。");
+            toolTip.SetToolTip(CustomQuantity1_Button,           "快速修改物品数量。右键可编辑数值。");
+            toolTip.SetToolTip(CustomQuantity2_Button,           "快速修改物品数量。右键可编辑数值。");
+            toolTip.SetToolTip(CustomQuantity3_Button,           "快速修改物品数量。右键可编辑数值。");
+            toolTip.SetToolTip(CustomQuantity4_Button,           "快速修改物品数量。右键可编辑数值。");
+            toolTip.SetToolTip(CustomQuantity5_Button,           "快速修改物品数量。右键可编辑数值。");
+            toolTip.SetToolTip(SkillsetHelp_Button,              "打开 skillset ID 查找说明。");
 
-            toolTip.SetToolTip(Slot1_PictureBox,                 "Click to open the item explorer.");
-            toolTip.SetToolTip(Slot2_PictureBox,                 "Click to open the item explorer.");
-            toolTip.SetToolTip(Slot3_PictureBox,                 "Click to open the item explorer.");
+            toolTip.SetToolTip(Slot1_PictureBox,                 "点击打开物品浏览器。");
+            toolTip.SetToolTip(Slot2_PictureBox,                 "点击打开物品浏览器。");
+            toolTip.SetToolTip(Slot3_PictureBox,                 "点击打开物品浏览器。");
             #endregion
 
             #region Quick Item Editor Search Setup
@@ -306,7 +333,7 @@ namespace CoreKeepersWorkshop
             // Ensure the skillset is more then -1.
             if (Settings.Default.InfoSkillset < 0)
             {
-                MessageBox.Show("The skillset was lower then 0! -> Current value: " + Settings.Default.InfoSkillset + "\n\nValue will be set to 0.", "WARNING", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("skillset 小于 0！-> 当前值：" + Settings.Default.InfoSkillset + "\n\n该值将被设置为 0。", "警告", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 Settings.Default.InfoSkillset = 0;
             }
 
@@ -347,7 +374,7 @@ namespace CoreKeepersWorkshop
                 Skillset_NumericUpDown.Value = Settings.Default.InfoSkillset;
 
                 // Rename button label.
-                Variation_Label.Text = "Variation [Food Ingredients]";
+                Variation_Label.Text = "变体 [料理食材]";
             }
             else
             {
@@ -721,7 +748,8 @@ namespace CoreKeepersWorkshop
 
             source.AddRange(
                 _itemSearchEntries
-                    .Select(x => x.Name)
+                    .SelectMany(x => new[] { x.DisplayName, x.EnglishName, x.Name })
+                    .Where(x => !string.IsNullOrWhiteSpace(x))
                     .Distinct()
                     .ToArray()
             );
@@ -820,7 +848,7 @@ namespace CoreKeepersWorkshop
             ItemSearchEntry entry = _itemSearchEntries
                 .FirstOrDefault(x => x.Id == currentId);
 
-            return entry != null ? entry.Name : string.Empty;
+            return entry != null ? entry.DisplayName : string.Empty;
         }
 
         // Live-searches while typing.
@@ -869,8 +897,8 @@ namespace CoreKeepersWorkshop
                 if (showMessage)
                 {
                     MessageBox.Show(
-                        "No item was found matching: " + searchText,
-                        "Item Search",
+                        "未找到匹配的物品：" + searchText,
+                        "物品搜索",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information
                     );
@@ -895,7 +923,7 @@ namespace CoreKeepersWorkshop
             return true;
         }
 
-        // Finds the best item match by exact ID, exact name, starts-with name, then contains name.
+        // Finds the best item match by exact ID, English name, then localized display name.
         private ItemSearchEntry FindBestItemSearchMatch(string searchText)
         {
             if (string.IsNullOrWhiteSpace(searchText))
@@ -910,11 +938,71 @@ namespace CoreKeepersWorkshop
             }
 
             return _itemSearchEntries
-                .FirstOrDefault(x => x.Name.Equals(query, StringComparison.OrdinalIgnoreCase))
+                .FirstOrDefault(x => IsExactEnglishMatch(x, query))
                 ?? _itemSearchEntries
-                    .FirstOrDefault(x => x.Name.StartsWith(query, StringComparison.OrdinalIgnoreCase))
+                    .FirstOrDefault(x => IsStartsWithEnglishMatch(x, query))
                 ?? _itemSearchEntries
-                    .FirstOrDefault(x => x.Name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0);
+                    .FirstOrDefault(x => IsContainsEnglishMatch(x, query))
+                ?? _itemSearchEntries
+                    .FirstOrDefault(x => IsExactLocalizedMatch(x, query))
+                ?? _itemSearchEntries
+                    .FirstOrDefault(x => IsStartsWithLocalizedMatch(x, query))
+                ?? _itemSearchEntries
+                    .FirstOrDefault(x => IsContainsLocalizedMatch(x, query));
+        }
+
+        private static bool IsExactEnglishMatch(ItemSearchEntry entry, string query)
+        {
+            return EqualsSearchText(entry.Name, query)
+                || EqualsSearchText(entry.EnglishName, query);
+        }
+
+        private static bool IsStartsWithEnglishMatch(ItemSearchEntry entry, string query)
+        {
+            return StartsWithSearchText(entry.Name, query)
+                || StartsWithSearchText(entry.EnglishName, query);
+        }
+
+        private static bool IsContainsEnglishMatch(ItemSearchEntry entry, string query)
+        {
+            return ContainsSearchText(entry.Name, query)
+                || ContainsSearchText(entry.EnglishName, query);
+        }
+
+        private static bool IsExactLocalizedMatch(ItemSearchEntry entry, string query)
+        {
+            return EqualsSearchText(entry.ChineseName, query)
+                || EqualsSearchText(entry.DisplayName, query);
+        }
+
+        private static bool IsStartsWithLocalizedMatch(ItemSearchEntry entry, string query)
+        {
+            return StartsWithSearchText(entry.ChineseName, query)
+                || StartsWithSearchText(entry.DisplayName, query);
+        }
+
+        private static bool IsContainsLocalizedMatch(ItemSearchEntry entry, string query)
+        {
+            return ContainsSearchText(entry.ChineseName, query)
+                || ContainsSearchText(entry.DisplayName, query);
+        }
+
+        private static bool EqualsSearchText(string value, string query)
+        {
+            return !string.IsNullOrWhiteSpace(value)
+                && value.Equals(query, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool StartsWithSearchText(string value, string query)
+        {
+            return !string.IsNullOrWhiteSpace(value)
+                && value.StartsWith(query, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool ContainsSearchText(string value, string query)
+        {
+            return !string.IsNullOrWhiteSpace(value)
+                && value.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         // Toggle variant settings.
@@ -952,7 +1040,7 @@ namespace CoreKeepersWorkshop
                 VariationNumerical_NumericUpDown.Visible = false;
 
                 // Rename button label.
-                Variation_Label.Text = "Variation [Food Ingredients]";
+                Variation_Label.Text = "变体 [料理食材]";
 
                 // Update food variant
                 Variation1_NumericUpDown.Value = VariationHelper.GetIngredient1FromFoodVariation((int)VariationNumerical_NumericUpDown.Value);
@@ -1178,14 +1266,14 @@ namespace CoreKeepersWorkshop
             // Check if a new item rarity was found or not.
             if (!foundNewRarity)
             {
-                MessageBox.Show("No alternative rarity found for this item.", "ERROR", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("未找到这个物品的替代稀有度。", "错误", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         // Launch about skillset message.
         private void SkillsetHelp_Button_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("How to find my pet's skillset ID?\r\n    - Each pet only has 4 skillsets and are typically +4/-4 the current pets skillset. For example, if your pet has an assigned skillset of 150 then the 4 skillset IDs will be within the 146-154 range. For fresh pets first name the pet and it will be assigned a skillset id.\r\n\r\nWhy is it like this?\r\n    - The game generates progressive \"skill tables\" rather than using a static ID for a pets skills. Bad system I know, nothing I can do about it.\r\n", "How To Use --> Get Skillset ID", MessageBoxButtons.OK, MessageBoxIcon.Question);
+            MessageBox.Show("如何查找宠物的 skillset ID?\r\n    - 每只宠物通常只有 4 个 skillset，ID 通常位于当前宠物 skillset 的 +4/-4 范围内。例如，如果宠物当前分配的 skillset 是 150，那么 4 个 skillset ID 通常会落在 146-154 范围内。新宠物需要先命名，游戏才会为它分配 skillset ID。\r\n\r\n为什么会这样?\r\n    - 游戏会逐步生成 \"skill tables\"，而不是为宠物技能使用固定 ID。这个系统比较别扭，但工具无法改变游戏本身的规则。\r\n", "使用说明 --> 获取 skillset ID", MessageBoxButtons.OK, MessageBoxIcon.Question);
             return;
         }
         #endregion // End form controls.

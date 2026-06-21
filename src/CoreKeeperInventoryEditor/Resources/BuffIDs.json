@@ -5,22 +5,27 @@
    },
    {
       "name":"Blue Glow",
+      "zhName":"蓝色发光",
       "id":"001"
    },
    {
       "name":"Slowed By Slime",
+      "zhName":"史莱姆减速",
       "id":"002"
    },
    {
       "name":"Health Addition",
+      "zhName":"生命值增加",
       "id":"003"
    },
    {
       "name":"Movement Speed Increase",
+      "zhName":"移动速度提高",
       "id":"004"
    },
    {
       "name":"Heal Over Time",
+      "zhName":"持续治疗",
       "id":"005"
    },
    {

@@ -54,9 +54,9 @@
             this.MainContentPanel2_Panel.SuspendLayout();
             this.MainContentPanel1_Panel.SuspendLayout();
             this.SuspendLayout();
-            // 
+            //
             // Content_Panel
-            // 
+            //
             this.Content_Panel.BackColor = System.Drawing.Color.Black;
             this.Content_Panel.Controls.Add(this.TranslateScale_Label);
             this.Content_Panel.Controls.Add(this.YAxisOffset_Label);
@@ -70,10 +70,10 @@
             this.Content_Panel.Size = new System.Drawing.Size(334, 334);
             this.Content_Panel.TabIndex = 0;
             this.Content_Panel.Paint += new System.Windows.Forms.PaintEventHandler(this.Content_Panel_Paint);
-            // 
+            //
             // TranslateScale_Label
-            // 
-            this.TranslateScale_Label.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
+            //
+            this.TranslateScale_Label.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
             this.TranslateScale_Label.AutoSize = true;
             this.TranslateScale_Label.ForeColor = System.Drawing.Color.Snow;
@@ -83,9 +83,9 @@
             this.TranslateScale_Label.TabIndex = 11;
             this.TranslateScale_Label.Text = "T:";
             this.TranslateScale_Label.Visible = false;
-            // 
+            //
             // YAxisOffset_Label
-            // 
+            //
             this.YAxisOffset_Label.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.YAxisOffset_Label.AutoSize = true;
             this.YAxisOffset_Label.ForeColor = System.Drawing.Color.Snow;
@@ -95,9 +95,9 @@
             this.YAxisOffset_Label.TabIndex = 10;
             this.YAxisOffset_Label.Text = "Y:";
             this.YAxisOffset_Label.Visible = false;
-            // 
+            //
             // XAxisOffset_Label
-            // 
+            //
             this.XAxisOffset_Label.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.XAxisOffset_Label.AutoSize = true;
             this.XAxisOffset_Label.ForeColor = System.Drawing.Color.Snow;
@@ -107,9 +107,9 @@
             this.XAxisOffset_Label.TabIndex = 9;
             this.XAxisOffset_Label.Text = "X:";
             this.XAxisOffset_Label.Visible = false;
-            // 
+            //
             // YAxisOffset_NumericUpDown
-            // 
+            //
             this.YAxisOffset_NumericUpDown.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.YAxisOffset_NumericUpDown.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.YAxisOffset_NumericUpDown.Location = new System.Drawing.Point(276, 316);
@@ -128,9 +128,9 @@
             0});
             this.YAxisOffset_NumericUpDown.Visible = false;
             this.YAxisOffset_NumericUpDown.ValueChanged += new System.EventHandler(this.Scale_TrackBar_ValueChanged);
-            // 
+            //
             // XAxisOffset_NumericUpDown
-            // 
+            //
             this.XAxisOffset_NumericUpDown.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.XAxisOffset_NumericUpDown.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.XAxisOffset_NumericUpDown.Location = new System.Drawing.Point(22, 316);
@@ -149,10 +149,10 @@
             0});
             this.XAxisOffset_NumericUpDown.Visible = false;
             this.XAxisOffset_NumericUpDown.ValueChanged += new System.EventHandler(this.Scale_TrackBar_ValueChanged);
-            // 
+            //
             // TranslateScale_NumericUpDown
-            // 
-            this.TranslateScale_NumericUpDown.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
+            //
+            this.TranslateScale_NumericUpDown.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
             this.TranslateScale_NumericUpDown.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.TranslateScale_NumericUpDown.Location = new System.Drawing.Point(148, 316);
@@ -176,35 +176,35 @@
             0});
             this.TranslateScale_NumericUpDown.Visible = false;
             this.TranslateScale_NumericUpDown.ValueChanged += new System.EventHandler(this.DisplayArea_NumericUpDown_ValueChanged);
-            // 
+            //
             // HideMainForm_CheckBox
-            // 
+            //
             this.HideMainForm_CheckBox.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.HideMainForm_CheckBox.AutoSize = true;
             this.HideMainForm_CheckBox.ForeColor = System.Drawing.Color.Snow;
             this.HideMainForm_CheckBox.Location = new System.Drawing.Point(167, 30);
             this.HideMainForm_CheckBox.Name = "HideMainForm_CheckBox";
-            this.HideMainForm_CheckBox.Size = new System.Drawing.Size(100, 17);
+            this.HideMainForm_CheckBox.Size = new System.Drawing.Size(86, 17);
             this.HideMainForm_CheckBox.TabIndex = 4;
-            this.HideMainForm_CheckBox.Text = "Hide Main Form";
+            this.HideMainForm_CheckBox.Text = "隐藏主窗口";
             this.HideMainForm_CheckBox.UseVisualStyleBackColor = true;
             this.HideMainForm_CheckBox.CheckedChanged += new System.EventHandler(this.HideMainForm_CheckBox_CheckedChanged);
-            // 
+            //
             // ShowEnemySpawnChunks_CheckBox
-            // 
+            //
             this.ShowEnemySpawnChunks_CheckBox.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.ShowEnemySpawnChunks_CheckBox.AutoSize = true;
             this.ShowEnemySpawnChunks_CheckBox.ForeColor = System.Drawing.Color.Snow;
             this.ShowEnemySpawnChunks_CheckBox.Location = new System.Drawing.Point(167, 7);
             this.ShowEnemySpawnChunks_CheckBox.Name = "ShowEnemySpawnChunks_CheckBox";
-            this.ShowEnemySpawnChunks_CheckBox.Size = new System.Drawing.Size(163, 17);
+            this.ShowEnemySpawnChunks_CheckBox.Size = new System.Drawing.Size(122, 17);
             this.ShowEnemySpawnChunks_CheckBox.TabIndex = 3;
-            this.ShowEnemySpawnChunks_CheckBox.Text = "Show Enemy Spawn Chunks";
+            this.ShowEnemySpawnChunks_CheckBox.Text = "显示敌人生成区块";
             this.ShowEnemySpawnChunks_CheckBox.UseVisualStyleBackColor = true;
             this.ShowEnemySpawnChunks_CheckBox.CheckedChanged += new System.EventHandler(this.ShowEnemySpawnChunks_CheckBox_CheckedChanged);
-            // 
+            //
             // Opacity_TrackBar
-            // 
+            //
             this.Opacity_TrackBar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.Opacity_TrackBar.Location = new System.Drawing.Point(2, 24);
             this.Opacity_TrackBar.Maximum = 100;
@@ -215,9 +215,9 @@
             this.Opacity_TrackBar.TickStyle = System.Windows.Forms.TickStyle.None;
             this.Opacity_TrackBar.Value = 100;
             this.Opacity_TrackBar.ValueChanged += new System.EventHandler(this.Opacity_TrackBar_ValueChanged);
-            // 
+            //
             // Opacity_Label
-            // 
+            //
             this.Opacity_Label.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.Opacity_Label.AutoSize = true;
             this.Opacity_Label.ForeColor = System.Drawing.Color.Snow;
@@ -225,23 +225,23 @@
             this.Opacity_Label.Name = "Opacity_Label";
             this.Opacity_Label.Size = new System.Drawing.Size(43, 13);
             this.Opacity_Label.TabIndex = 4;
-            this.Opacity_Label.Text = "Opacity";
-            // 
+            this.Opacity_Label.Text = "透明度";
+            //
             // Debug_CheckBox
-            // 
+            //
             this.Debug_CheckBox.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.Debug_CheckBox.AutoSize = true;
             this.Debug_CheckBox.ForeColor = System.Drawing.Color.Snow;
             this.Debug_CheckBox.Location = new System.Drawing.Point(272, 30);
             this.Debug_CheckBox.Name = "Debug_CheckBox";
-            this.Debug_CheckBox.Size = new System.Drawing.Size(58, 17);
+            this.Debug_CheckBox.Size = new System.Drawing.Size(50, 17);
             this.Debug_CheckBox.TabIndex = 5;
-            this.Debug_CheckBox.Text = "Debug";
+            this.Debug_CheckBox.Text = "调试";
             this.Debug_CheckBox.UseVisualStyleBackColor = true;
             this.Debug_CheckBox.CheckedChanged += new System.EventHandler(this.Debug_CheckBox_CheckedChanged);
-            // 
+            //
             // Scale_TrackBar
-            // 
+            //
             this.Scale_TrackBar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.Scale_TrackBar.LargeChange = 1;
             this.Scale_TrackBar.Location = new System.Drawing.Point(75, 24);
@@ -253,20 +253,20 @@
             this.Scale_TrackBar.TickStyle = System.Windows.Forms.TickStyle.None;
             this.Scale_TrackBar.Value = 21;
             this.Scale_TrackBar.ValueChanged += new System.EventHandler(this.Scale_TrackBar_ValueChanged);
-            // 
+            //
             // Scale_Label
-            // 
+            //
             this.Scale_Label.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.Scale_Label.AutoSize = true;
             this.Scale_Label.ForeColor = System.Drawing.Color.Snow;
             this.Scale_Label.Location = new System.Drawing.Point(92, 8);
             this.Scale_Label.Name = "Scale_Label";
-            this.Scale_Label.Size = new System.Drawing.Size(34, 13);
+            this.Scale_Label.Size = new System.Drawing.Size(31, 13);
             this.Scale_Label.TabIndex = 7;
-            this.Scale_Label.Text = "Scale";
-            // 
+            this.Scale_Label.Text = "缩放";
+            //
             // MainContentPanel2_Panel
-            // 
+            //
             this.MainContentPanel2_Panel.Controls.Add(this.Scale_Label);
             this.MainContentPanel2_Panel.Controls.Add(this.Opacity_Label);
             this.MainContentPanel2_Panel.Controls.Add(this.HideMainForm_CheckBox);
@@ -279,18 +279,18 @@
             this.MainContentPanel2_Panel.Name = "MainContentPanel2_Panel";
             this.MainContentPanel2_Panel.Size = new System.Drawing.Size(334, 54);
             this.MainContentPanel2_Panel.TabIndex = 1;
-            // 
+            //
             // MainContentPanel1_Panel
-            // 
+            //
             this.MainContentPanel1_Panel.Controls.Add(this.Content_Panel);
             this.MainContentPanel1_Panel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.MainContentPanel1_Panel.Location = new System.Drawing.Point(0, 0);
             this.MainContentPanel1_Panel.Name = "MainContentPanel1_Panel";
             this.MainContentPanel1_Panel.Size = new System.Drawing.Size(334, 334);
             this.MainContentPanel1_Panel.TabIndex = 2;
-            // 
+            //
             // ChunkViewer
-            // 
+            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.SystemColors.ActiveBorder;

@@ -33,6 +33,36 @@ namespace CoreKeeperInventoryEditor
                 ? Directory.EnumerateDirectories(InventoryDir)
                 : Enumerable.Repeat("Null", 17);
 
+        private static readonly Dictionary<string, string> FolderDisplayNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "Tools", "工具" },
+            { "PlaceableItems", "可放置物品" },
+            { "Nature", "自然" },
+            { "Materials", "材料" },
+            { "Special", "特殊" },
+            { "MobItems", "怪物物品" },
+            { "BaseBuilding", "基地建造" },
+            { "Treasures", "宝藏" },
+            { "ElectroMechanics", "电路机械" },
+            { "PlantsSeeds", "植物/种子" },
+            { "Armors", "护甲" },
+            { "Accessories", "饰品" },
+            { "Weapons", "武器" },
+            { "Consumables", "消耗品" },
+            { "Seasonal", "季节限定" },
+            { "Unobtainable", "不可获得" },
+            { "Unused", "未使用" }
+        };
+
+        private static string GetFolderDisplayName(string folderPath)
+        {
+            string folderName = new DirectoryInfo(folderPath).Name;
+
+            return FolderDisplayNames.TryGetValue(folderName, out string displayName)
+                ? displayName
+                : folderName;
+        }
+
         // Define imagelist.
         private ListView[]  TabListViews;
         private ImageList[] Imagelists;
@@ -128,7 +158,7 @@ namespace CoreKeeperInventoryEditor
         // Launch about skillset message.
         private void SkillTypeInfo_Button_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("How to find my pet's skillset ID?\r\n    - Each pet only has 4 skillsets and are typically +4/-4 the current pets skillset. For example, if your pet has an assigned skillset of 150 then the 4 skillset IDs will be within the 146-154 range. For fresh pets first name the pet and it will be assigned a skillset id.\r\n\r\nWhy is it like this?\r\n    - The game generates progressive \"skill tables\" rather than using a static ID for a pets skills. Bad system I know, nothing I can do about it.\r\n", "How To Use --> Get Skillset ID", MessageBoxButtons.OK, MessageBoxIcon.Question);
+            MessageBox.Show("如何查找宠物的 skillset ID?\r\n    - 每只宠物通常只有 4 个 skillset，ID 通常位于当前宠物 skillset 的 +4/-4 范围内。例如，如果宠物当前分配的 skillset 是 150，那么 4 个 skillset ID 通常会落在 146-154 范围内。新宠物需要先命名，游戏才会为它分配 skillset ID。\r\n\r\n为什么会这样?\r\n    - 游戏会逐步生成 \"skill tables\"，而不是为宠物技能使用固定 ID。这个系统比较别扭，但工具无法改变游戏本身的规则。\r\n", "使用说明 --> 获取 skillset ID", MessageBoxButtons.OK, MessageBoxIcon.Question);
             return;
         }
         #endregion
@@ -170,7 +200,7 @@ namespace CoreKeeperInventoryEditor
             // Check if 'ImageFiles' contains actual .png files.
             if (!ImageFiles.Any(f => !string.IsNullOrWhiteSpace(f)))
                 MessageBox.Show(
-                    "No image files were found in the Inventory folder.",
+                    "未在 Inventory 文件夹中找到图片文件。",
                     MainForm.normalTitle,
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information
@@ -210,19 +240,19 @@ namespace CoreKeeperInventoryEditor
             };
 
             // Set tool texts.
-            toolTip.SetToolTip(CustomAmount_NumericUpDown, "Enter the amount of items to add.");
-            toolTip.SetToolTip(CustomID_NumericUpDown,     "Enter a custom ID. Either press enter when done or use the button.");
-            toolTip.SetToolTip(ItemVariant_NumericUpDown,  "Enter a custom variant ID. Either press enter when done or use the button.");
-            toolTip.SetToolTip(SkillType_NumericUpDown,    "Enter a custom skillset ID. Either press enter when done or use the button.");
+            toolTip.SetToolTip(CustomAmount_NumericUpDown, "输入要添加的物品数量。");
+            toolTip.SetToolTip(CustomID_NumericUpDown,     "输入自定义 ID。完成后按 Enter，或点击按钮应用。");
+            toolTip.SetToolTip(ItemVariant_NumericUpDown,  "输入自定义 variation。完成后按 Enter，或点击按钮应用。");
+            toolTip.SetToolTip(SkillType_NumericUpDown,    "输入自定义 skillset ID。完成后按 Enter，或点击按钮应用。");
 
-            toolTip.SetToolTip(CustomAmount_Button,        "Remove the item from this inventory slot.");
-            toolTip.SetToolTip(CustomID_Button,            "Spawn in custom item amount + ID.");
-            toolTip.SetToolTip(Search_Button,              "Start the search for a desired item.");
-            toolTip.SetToolTip(ItemVariant_Button,         "Spawn in custom item with variation.");
-            toolTip.SetToolTip(OpenCookedFoodList_Button,  "Open the food cookbook to easily search for food items.");
-            toolTip.SetToolTip(SkillTypeInfo_Button,       "Launch a guide on how to find skillset IDs.");
+            toolTip.SetToolTip(CustomAmount_Button,        "从当前物品栏槽位移除物品。");
+            toolTip.SetToolTip(CustomID_Button,            "按当前数量和 ID 生成自定义物品。");
+            toolTip.SetToolTip(Search_Button,              "按输入名称搜索物品。");
+            toolTip.SetToolTip(ItemVariant_Button,         "使用当前 ID、数量和 variation 生成自定义物品。");
+            toolTip.SetToolTip(OpenCookedFoodList_Button,  "打开料理列表，便于搜索料理物品。");
+            toolTip.SetToolTip(SkillTypeInfo_Button,       "打开 skillset ID 查找说明。");
 
-            toolTip.SetToolTip(Search_TextBox,             "Enter a name to search for.");
+            toolTip.SetToolTip(Search_TextBox,             "输入物品名称进行搜索。");
 
             #endregion
 
@@ -254,7 +284,7 @@ namespace CoreKeeperInventoryEditor
 
             // Set tab text based on the folder names.
             for (int i = 0; i < TabListViews.Length; i++)
-                Main_TabControl.TabPages[i].Text = new DirectoryInfo(FolderNames.ElementAt(i)).Name;
+                Main_TabControl.TabPages[i].Text = GetFolderDisplayName(FolderNames.ElementAt(i));
 
             // Set image sizes.
             foreach (var imgList in ImagelistsLarge)
@@ -304,14 +334,12 @@ namespace CoreKeeperInventoryEditor
                     ImagelistsLarge[i].Images.Add(item.Image);
 
                     // Store id, variation, (optional) skillset in the Tag for use on click/select
-                    string tag = item.SkillSet == null
-                        ? $"{item.Id},{item.Variation}"
-                        : $"{item.Id},{item.Variation},{item.SkillSet}";
+                    string tag = BuildItemTag(item);
 
                     TabListViews[i].Items.Add(new ListViewItem // Add item to the ListView with appropriate image and tag (id, variation).
                     {
                         ImageIndex = count,                    // Index of image just added.
-                        Text = item.Name,                      // The display name for this item.
+                        Text = item.DisplayName,               // Localized display name when a mapping exists.
                         Tag = tag                              // Store ID and variation in Tag.
                     });
                     count++;
@@ -421,6 +449,11 @@ namespace CoreKeeperInventoryEditor
         // Search for item.
         private void Search_Button_Click(object sender, EventArgs e)
         {
+            PopulateSearchResults();
+        }
+
+        private void PopulateSearchResults()
+        {
             // Clear previous results.
             listViewSearch.Clear();
             listViewSearch.Items.Clear();
@@ -440,40 +473,18 @@ namespace CoreKeeperInventoryEditor
             // Define separate counts.
             int countSearch = 0;
 
-            // Make sure assets exist.
-            if (Directory.Exists(AppDomain.CurrentDomain.BaseDirectory + @"\assets\Inventory\"))
+            foreach (var item in GetCachedInventoryItems())
             {
-                // Get each folder in inventory.
-                foreach (var catergoryFolder in Directory.GetDirectories(AppDomain.CurrentDomain.BaseDirectory + @"\assets\Inventory\"))
-                {
-                    // Get current folder name.
-                    var catergoryName = new DirectoryInfo(catergoryFolder).Name;
+                if (!MatchesItemSearch(item, Search_TextBox.Text))
+                    continue;
 
-                    // Retrieve all image files
-                    foreach (var file in Directory.GetFiles(AppDomain.CurrentDomain.BaseDirectory + @"\assets\Inventory\" + catergoryName))
-                    {
-                        // Get file information.
-                        var fi = new FileInfo(file);
-                        string[] filenameData = fi.Name.Split(',');
+                // Add images to Imagelist.
+                ImagelistSearch.Images.Add(item.Image);
+                ImagelistLargeSearch.Images.Add(item.Image);
 
-                        // Catch desktop.ini from throwing errors.
-                        if (filenameData[0] == "desktop.ini") continue;
-
-                        // Get all matches.
-                        if (filenameData[0].ToLower().Contains(Search_TextBox.Text.ToLower()))
-                        {
-                            //Add images to Imagelist
-                            ImagelistSearch.Images.Add(ImageFast.FromFile(file));
-                            ImagelistLargeSearch.Images.Add(ImageFast.FromFile(file));
-
-                            listViewSearch.LargeImageList = ImagelistSearch;
-
-                            // Save filename information.
-                            listViewSearch.Items.Add(new ListViewItem { ImageIndex = countSearch, Text = filenameData[0], Tag = filenameData[1] + "," + filenameData[2].Split('.')[0] }); // Using object initializer to add the text
-                            countSearch++; // Add one to index count.
-                        }
-                    }
-                }
+                // Save item information.
+                listViewSearch.Items.Add(new ListViewItem { ImageIndex = countSearch, Text = item.DisplayName, Tag = BuildItemTag(item) });
+                countSearch++; // Add one to index count.
             }
 
             //set the small and large ImageList properties of listview
@@ -481,69 +492,56 @@ namespace CoreKeeperInventoryEditor
             listViewSearch.View = View.LargeIcon;
         }
 
+        private static IEnumerable<InventoryImageData> GetCachedInventoryItems()
+        {
+            for (int i = 0; i < FolderNames.Count(); i++)
+            {
+                if (!InventoryImageCache.CategoryImages.ContainsKey(i))
+                    continue;
+
+                foreach (var item in InventoryImageCache.CategoryImages[i])
+                    yield return item;
+            }
+        }
+
+        private static bool MatchesItemSearch(InventoryImageData item, string searchText)
+        {
+            if (item == null)
+                return false;
+
+            if (string.IsNullOrWhiteSpace(searchText))
+                return true;
+
+            string englishName = string.IsNullOrWhiteSpace(item.EnglishName) ? item.Name : item.EnglishName;
+
+            return ContainsSearchText(englishName, searchText)
+                || ContainsSearchText((englishName ?? "").Replace(" ", "_"), searchText)
+                || ContainsSearchText(item.ChineseName, searchText)
+                || ContainsSearchText(item.DisplayName, searchText)
+                || ContainsSearchText(item.Id, searchText)
+                || ContainsSearchText(item.Variation, searchText)
+                || ContainsSearchText(item.SkillSet, searchText);
+        }
+
+        private static bool ContainsSearchText(string value, string searchText)
+        {
+            return !string.IsNullOrWhiteSpace(value)
+                && value.IndexOf(searchText.Trim(), StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static string BuildItemTag(InventoryImageData item)
+        {
+            return item.SkillSet == null
+                ? $"{item.Id},{item.Variation}"
+                : $"{item.Id},{item.Variation},{item.SkillSet}";
+        }
+
         // Search for item via enter support.
         private void Search_TextBox_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Enter)
             {
-                // Clear previous results.
-                listViewSearch.Clear();
-                listViewSearch.Items.Clear();
-                listViewSearch.Refresh();
-
-                // Clear previous image data.
-                ImagelistSearch.Images.Clear();
-                ImagelistLargeSearch.Images.Clear();
-
-                // Tab over to search.
-                Main_TabControl.SelectedTab = Search;
-
-                // Set Image Size
-                ImagelistLargeSearch.ImageSize = new Size(50, 60);
-                ImagelistSearch.ImageSize      = new Size(50, 60);
-
-                // Define separate counts.
-
-                int countSearch = 0;
-                // Make sure assets exist.
-                if (Directory.Exists(AppDomain.CurrentDomain.BaseDirectory + @"\assets\Inventory\"))
-                {
-                    // Get each folder in inventory.
-                    foreach (var catergoryFolder in Directory.GetDirectories(AppDomain.CurrentDomain.BaseDirectory + @"\assets\Inventory\"))
-                    {
-                        // Get current folder name.
-                        var catergoryName = new DirectoryInfo(catergoryFolder).Name;
-
-                        // Retrieve all image files
-                        foreach (var file in Directory.GetFiles(AppDomain.CurrentDomain.BaseDirectory + @"\assets\Inventory\" + catergoryName))
-                        {
-                            // Get file information.
-                            var fi = new FileInfo(file);
-                            string[] filenameData = fi.Name.Split(',');
-
-                            // Catch desktop.ini from throwing errors.
-                            if (filenameData[0] == "desktop.ini") continue;
-
-                            // Get all matches.
-                            if (filenameData[0].ToLower().Contains(Search_TextBox.Text.ToLower()))
-                            {
-                                //Add images to Imagelist
-                                ImagelistSearch.Images.Add(ImageFast.FromFile(file));
-                                ImagelistLargeSearch.Images.Add(ImageFast.FromFile(file));
-
-                                listViewSearch.LargeImageList = ImagelistSearch;
-
-                                // Save filename information.
-                                listViewSearch.Items.Add(new ListViewItem { ImageIndex = countSearch, Text = filenameData[0], Tag = filenameData[1] + "," + filenameData[2].Split('.')[0] }); // Using object initializer to add the text
-                                countSearch++; // Add one to index count.
-                            }
-                        }
-                    }
-                }
-
-                //set the small and large ImageList properties of listview
-                listViewSearch.LargeImageList = ImagelistLargeSearch;
-                listViewSearch.View = View.LargeIcon;
+                PopulateSearchResults();
             }
         }
 

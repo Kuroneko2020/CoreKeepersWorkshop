@@ -71,8 +71,8 @@ namespace CoreKeeperInventoryEditor
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    ex.ToString(),
-                    "Unhandled exception",
+                    "启动时发生未处理异常：\n\n" + ex.ToString(),
+                    "未处理的启动异常",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error
                 );

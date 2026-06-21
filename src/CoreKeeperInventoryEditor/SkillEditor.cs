@@ -62,47 +62,47 @@ namespace CoreKeepersWorkshop
             };
 
             // Set tool texts.
-            toolTip.SetToolTip(SkillID0_NumericUpDown,         "Set the current skilltype to desired a ID.");
-            toolTip.SetToolTip(SkillID1_NumericUpDown,         "Set the current skilltype to desired a ID.");
-            toolTip.SetToolTip(SkillID2_NumericUpDown,         "Set the current skilltype to desired a ID.");
-            toolTip.SetToolTip(SkillID3_NumericUpDown,         "Set the current skilltype to desired a ID.");
-            toolTip.SetToolTip(SkillID4_NumericUpDown,         "Set the current skilltype to desired a ID.");
-            toolTip.SetToolTip(SkillID5_NumericUpDown,         "Set the current skilltype to desired a ID.");
-            toolTip.SetToolTip(SkillID6_NumericUpDown,         "Set the current skilltype to desired a ID.");
-            toolTip.SetToolTip(SkillID7_NumericUpDown,         "Set the current skilltype to desired a ID.");
-            toolTip.SetToolTip(SkillID8_NumericUpDown,         "Set the current skilltype to desired a ID.");
-            toolTip.SetToolTip(SkillID9_NumericUpDown,         "Set the current skilltype to desired a ID.");
-            toolTip.SetToolTip(SkillID10_NumericUpDown,        "Set the current skilltype to desired a ID.");
-            toolTip.SetToolTip(SkillID11_NumericUpDown,        "Set the current skilltype to desired a ID.");
+            toolTip.SetToolTip(SkillID0_NumericUpDown,         "设置当前技能的内部 ID。");
+            toolTip.SetToolTip(SkillID1_NumericUpDown,         "设置当前技能的内部 ID。");
+            toolTip.SetToolTip(SkillID2_NumericUpDown,         "设置当前技能的内部 ID。");
+            toolTip.SetToolTip(SkillID3_NumericUpDown,         "设置当前技能的内部 ID。");
+            toolTip.SetToolTip(SkillID4_NumericUpDown,         "设置当前技能的内部 ID。");
+            toolTip.SetToolTip(SkillID5_NumericUpDown,         "设置当前技能的内部 ID。");
+            toolTip.SetToolTip(SkillID6_NumericUpDown,         "设置当前技能的内部 ID。");
+            toolTip.SetToolTip(SkillID7_NumericUpDown,         "设置当前技能的内部 ID。");
+            toolTip.SetToolTip(SkillID8_NumericUpDown,         "设置当前技能的内部 ID。");
+            toolTip.SetToolTip(SkillID9_NumericUpDown,         "设置当前技能的内部 ID。");
+            toolTip.SetToolTip(SkillID10_NumericUpDown,        "设置当前技能的内部 ID。");
+            toolTip.SetToolTip(SkillID11_NumericUpDown,        "设置当前技能的内部 ID。");
 
-            toolTip.SetToolTip(SkillILvL0_NumericUpDown,       "Set the EXP amount for the desired skill.");
-            toolTip.SetToolTip(SkillILvL1_NumericUpDown,       "Set the EXP amount for the desired skill.");
-            toolTip.SetToolTip(SkillILvL2_NumericUpDown,       "Set the EXP amount for the desired skill.");
-            toolTip.SetToolTip(SkillILvL3_NumericUpDown,       "Set the EXP amount for the desired skill.");
-            toolTip.SetToolTip(SkillILvL4_NumericUpDown,       "Set the EXP amount for the desired skill.");
-            toolTip.SetToolTip(SkillILvL5_NumericUpDown,       "Set the EXP amount for the desired skill.");
-            toolTip.SetToolTip(SkillILvL6_NumericUpDown,       "Set the EXP amount for the desired skill.");
-            toolTip.SetToolTip(SkillILvL7_NumericUpDown,       "Set the EXP amount for the desired skill.");
-            toolTip.SetToolTip(SkillILvL8_NumericUpDown,       "Set the EXP amount for the desired skill.");
-            toolTip.SetToolTip(SkillILvL9_NumericUpDown,       "Set the EXP amount for the desired skill.");
-            toolTip.SetToolTip(SkillILvL10_NumericUpDown,      "Set the EXP amount for the desired skill.");
-            toolTip.SetToolTip(SkillILvL11_NumericUpDown,      "Set the EXP amount for the desired skill.");
+            toolTip.SetToolTip(SkillILvL0_NumericUpDown,       "设置此技能的 EXP 或等级数值。");
+            toolTip.SetToolTip(SkillILvL1_NumericUpDown,       "设置此技能的 EXP 或等级数值。");
+            toolTip.SetToolTip(SkillILvL2_NumericUpDown,       "设置此技能的 EXP 或等级数值。");
+            toolTip.SetToolTip(SkillILvL3_NumericUpDown,       "设置此技能的 EXP 或等级数值。");
+            toolTip.SetToolTip(SkillILvL4_NumericUpDown,       "设置此技能的 EXP 或等级数值。");
+            toolTip.SetToolTip(SkillILvL5_NumericUpDown,       "设置此技能的 EXP 或等级数值。");
+            toolTip.SetToolTip(SkillILvL6_NumericUpDown,       "设置此技能的 EXP 或等级数值。");
+            toolTip.SetToolTip(SkillILvL7_NumericUpDown,       "设置此技能的 EXP 或等级数值。");
+            toolTip.SetToolTip(SkillILvL8_NumericUpDown,       "设置此技能的 EXP 或等级数值。");
+            toolTip.SetToolTip(SkillILvL9_NumericUpDown,       "设置此技能的 EXP 或等级数值。");
+            toolTip.SetToolTip(SkillILvL10_NumericUpDown,      "设置此技能的 EXP 或等级数值。");
+            toolTip.SetToolTip(SkillILvL11_NumericUpDown,      "设置此技能的 EXP 或等级数值。");
 
             // toolTip.SetToolTip(numericUpDown19,             "Define how many skills the player has discovered over 1 EXP.");
             // toolTip.SetToolTip(numericUpDown20,             "DEBUG: Define the header1 offset.");
             // toolTip.SetToolTip(numericUpDown21,             "DEBUG: Define the header2 offset.");
 
-            toolTip.SetToolTip(ChangeSkills_Button,            "Change your players skills to custom values!");
-            toolTip.SetToolTip(MaxAllSkills_Button,            "Change your players skills to max values!");
-            toolTip.SetToolTip(ResetAllSkills_Button,          "Resets all player skills to 0.");
-            toolTip.SetToolTip(MaxLevelsHelp_Button,           "Show a list of all skill names, IDs, and max values.");
-            toolTip.SetToolTip(GetPlayerSkillAddresses_Button, "Scan for the skill addresses.");
-            toolTip.SetToolTip(UseSkillAddress_Button,         "Select the current loadout for scanning.");
-            toolTip.SetToolTip(PreviousSkillAddress_Button,    "Switch skill loadout to the previous address.");
-            toolTip.SetToolTip(NextSkillAddress_Button,        "Switch skill loadout to the next address.");
+            toolTip.SetToolTip(ChangeSkills_Button,            "将玩家技能写入为当前自定义数值。");
+            toolTip.SetToolTip(MaxAllSkills_Button,            "将玩家技能写入为最大值。");
+            toolTip.SetToolTip(ResetAllSkills_Button,          "将所有玩家技能重置为 0。");
+            toolTip.SetToolTip(MaxLevelsHelp_Button,           "显示技能名称、ID 和最大等级/EXP 值列表。");
+            toolTip.SetToolTip(GetPlayerSkillAddresses_Button, "扫描玩家技能地址。");
+            toolTip.SetToolTip(UseSkillAddress_Button,         "使用当前技能 loadout 继续扫描。");
+            toolTip.SetToolTip(PreviousSkillAddress_Button,    "切换到上一个技能地址。");
+            toolTip.SetToolTip(NextSkillAddress_Button,        "切换到下一个技能地址。");
 
             // toolTip.SetToolTip(checkBox1,                   "This is used to help find the correct addresses.");
-            toolTip.SetToolTip(UseEXPValues_CheckBox,          "Switch the display format to use EXP vs Levels.");
+            toolTip.SetToolTip(UseEXPValues_CheckBox,          "在 EXP 数值和等级显示之间切换。");
             #endregion
 
             #region Set Form Locations
@@ -217,10 +217,10 @@ namespace CoreKeepersWorkshop
                 SkillILvL11_NumericUpDown.Maximum = 100;
 
                 // Change the labels.
-                LvLRow1_Label.Text = "LVL";
-                LvLRow2_Label.Text = "LVL";
-                LvLRow3_Label.Text = "LVL";
-                LvLRow4_Label.Text = "LVL";
+                LvLRow1_Label.Text = "等级";
+                LvLRow2_Label.Text = "等级";
+                LvLRow3_Label.Text = "等级";
+                LvLRow4_Label.Text = "等级";
             }
         }
         #endregion
@@ -447,20 +447,20 @@ namespace CoreKeepersWorkshop
         // Show skill help button.
         private void MaxLevelsHelp_Button_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("SKILL-NAME\tID\tMAX-LEVEL\r\n" +
+            MessageBox.Show("技能名称\tID\t最大 EXP\r\n" +
                             "=========================\r\n" +
-                            "Mining\t\t| 0 |\t59978\r\n" +
-                            "Running\t\t| 1 |\t498767\r\n" +
-                            "Melee Combat\t| 2 |\t20001\r\n" +
-                            "Vitality\t\t| 3 |\t4999038\r\n" +
-                            "Crafting\t\t| 4 |\t29995\r\n" +
-                            "Range Combat\t| 5 |\t20001\r\n" +
-                            "Gardening\t| 6 |\t6602\r\n" +
-                            "Fishing\t\t| 7 |\t1494\r\n" +
-                            "Cooking\t\t| 8 |\t5000\r\n" +
-                            "Magic\t\t| 9 |\t20001\r\n" +
-                            "Summoning\t| 10 |\t59663\r\n" +
-                            "Explosives\t| 11 |\t2006", "Player Skill Editor", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            "采矿\t\t| 0 |\t59978\r\n" +
+                            "奔跑\t\t| 1 |\t498767\r\n" +
+                            "近战战斗\t| 2 |\t20001\r\n" +
+                            "活力\t\t| 3 |\t4999038\r\n" +
+                            "制作\t\t| 4 |\t29995\r\n" +
+                            "远程战斗\t| 5 |\t20001\r\n" +
+                            "园艺\t\t| 6 |\t6602\r\n" +
+                            "钓鱼\t\t| 7 |\t1494\r\n" +
+                            "烹饪\t\t| 8 |\t5000\r\n" +
+                            "魔法\t\t| 9 |\t20001\r\n" +
+                            "召唤\t\t| 10 |\t59663\r\n" +
+                            "爆破\t\t| 11 |\t2006", "玩家技能编辑器", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         #endregion
@@ -542,7 +542,7 @@ namespace CoreKeepersWorkshop
 
                 if (AoBScanResultsTemp.Count() == 0)
                 {
-                    MessageBox.Show("Could not find any skill addresses!\nTry restarting your game!", "Player Skill Editor", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("未找到任何技能地址！\n请尝试重启游戏后再扫描。", "玩家技能编辑器", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
                     // Enable controls.
                     GetPlayerSkillAddresses_Button.Enabled = true;
@@ -608,7 +608,7 @@ namespace CoreKeepersWorkshop
 
                 if (AoBScanResultsTemp.Count() == 0)
                 {
-                    MessageBox.Show("Could not find any skill addresses!\nTry restarting your game!", "Player Skill Editor", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("未找到任何技能地址！\n请尝试重启游戏后再扫描。", "玩家技能编辑器", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
                     // Enable controls.
                     GetPlayerSkillAddresses_Button.Enabled = true;
@@ -662,7 +662,7 @@ namespace CoreKeepersWorkshop
                 // Check if any results where found.
                 if (AoBScanResultsTemp.Count() == 0)
                 {
-                    MessageBox.Show("Of the found skill addresses, none where valid!\nTry restarting your game!", "Player Skill Editor", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("已找到的技能地址都无效！\n请尝试重启游戏后再扫描。", "玩家技能编辑器", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
                     // Enable controls.
                     GetPlayerSkillAddresses_Button.Enabled = true;
@@ -677,9 +677,9 @@ namespace CoreKeepersWorkshop
                 // Update richtextbox with found addresses.
                 foreach (long res in MainForm.AoBScanResultsSkills)
                 {
-                    if (PlayerSkill_RichTextBox.Text == "Addresses Loaded: 0")
+                    if (PlayerSkill_RichTextBox.Text == "已加载地址：0")
                     {
-                        PlayerSkill_RichTextBox.Text = "Player Skills Loaded: " + MainForm.AoBScanResultsSkills.Count().ToString() + " [" + res.ToString("X").ToString();
+                        PlayerSkill_RichTextBox.Text = "已加载玩家技能：" + MainForm.AoBScanResultsSkills.Count().ToString() + " [" + res.ToString("X").ToString();
                     }
                     else
                     {
@@ -748,12 +748,12 @@ namespace CoreKeepersWorkshop
             useAddress = (useAddress == 1) ? 1 : useAddress - 1;
 
             // Update the rich textbox.
-            PlayerSkill_RichTextBox.Text = "Addresses Loaded: 0";
+            PlayerSkill_RichTextBox.Text = "已加载地址：0";
             foreach (long res in MainForm.AoBScanResultsSkills)
             {
-                if (PlayerSkill_RichTextBox.Text == "Addresses Loaded: 0")
+                if (PlayerSkill_RichTextBox.Text == "已加载地址：0")
                 {
-                    PlayerSkill_RichTextBox.Text = "Addresses Loaded: " + MainForm.AoBScanResultsSkills.Count().ToString() + ", Selected: " + useAddress + ", [" + res.ToString("X").ToString();
+                    PlayerSkill_RichTextBox.Text = "已加载地址：" + MainForm.AoBScanResultsSkills.Count().ToString() + "，已选择：" + useAddress + "，[" + res.ToString("X").ToString();
                 }
                 else
                 {
@@ -776,12 +776,12 @@ namespace CoreKeepersWorkshop
             useAddress = (MainForm.AoBScanResultsSkills != null && useAddress == MainForm.AoBScanResultsSkills.Count()) ? MainForm.AoBScanResultsSkills.Count() : useAddress + 1;
 
             // Update the rich textbox.
-            PlayerSkill_RichTextBox.Text = "Addresses Loaded: 0";
+            PlayerSkill_RichTextBox.Text = "已加载地址：0";
             foreach (long res in MainForm.AoBScanResultsSkills)
             {
-                if (PlayerSkill_RichTextBox.Text == "Addresses Loaded: 0")
+                if (PlayerSkill_RichTextBox.Text == "已加载地址：0")
                 {
-                    PlayerSkill_RichTextBox.Text = "Addresses Loaded: " + MainForm.AoBScanResultsSkills.Count().ToString() + ", Selected: " + useAddress + ", [" + res.ToString("X").ToString();
+                    PlayerSkill_RichTextBox.Text = "已加载地址：" + MainForm.AoBScanResultsSkills.Count().ToString() + "，已选择：" + useAddress + "，[" + res.ToString("X").ToString();
                 }
                 else
                 {
@@ -837,7 +837,7 @@ namespace CoreKeepersWorkshop
                 // Ensure selected skill levels are not all level 0.
                 if ((int)SkillILvL0_NumericUpDown.Value == 0 && (int)SkillILvL1_NumericUpDown.Value == 0 && (int)SkillILvL2_NumericUpDown.Value == 0 && (int)SkillILvL3_NumericUpDown.Value == 0 && (int)SkillILvL4_NumericUpDown.Value == 0 && (int)SkillILvL5_NumericUpDown.Value == 0 &&
                     (int)SkillILvL6_NumericUpDown.Value == 0 && (int)SkillILvL7_NumericUpDown.Value == 0 && (int)SkillILvL8_NumericUpDown.Value == 0 && (int)SkillILvL9_NumericUpDown.Value == 0 && (int)SkillILvL10_NumericUpDown.Value == 0 && (int)SkillILvL11_NumericUpDown.Value == 0 &&
-                    MessageBox.Show("It's not advised to 'use' a skill loadout that is all level 0.\nDoing this will lead to very long scan times.\n\nIt's recommended to get at least one or more skills to level 1 or higher.\n\nContinue?", "Player Skill Editor - Use selected skill loadout?", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.No)
+                    MessageBox.Show("不建议使用全部为 0 级的技能 loadout。\n这样会导致扫描时间很长。\n\n建议先将至少一个技能提升到 1 级或更高。\n\n是否继续？", "玩家技能编辑器 - 使用所选技能 loadout？", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.No)
                 {
                     #region Toggle Controls
 
@@ -945,7 +945,7 @@ namespace CoreKeepersWorkshop
                 // Check if any results where found.
                 if (MainForm.AoBScanResultsSkillLoadout.Count() == 0)
                 {
-                    MessageBox.Show("Of the loaded skill addresses, no skill loadouts where found!\nTry a different skill address or try restarting your game!", "Player Skill Editor", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("已加载的技能地址中未找到技能 loadout！\n请尝试切换其他技能地址，或重启游戏后再试。", "玩家技能编辑器", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
                     // Enable controls.
                     GetPlayerSkillAddresses_Button.Enabled = true;
@@ -958,12 +958,12 @@ namespace CoreKeepersWorkshop
                 PlayerSkill_ProgressBar.Value = 100;
 
                 // Update richtextbox with found addresses.
-                PlayerSkill_RichTextBox.Text = "Addresses Loaded: 0";
+                PlayerSkill_RichTextBox.Text = "已加载地址：0";
                 foreach (long res2 in MainForm.AoBScanResultsSkillLoadout)
                 {
-                    if (PlayerSkill_RichTextBox.Text == "Addresses Loaded: 0")
+                    if (PlayerSkill_RichTextBox.Text == "已加载地址：0")
                     {
-                        PlayerSkill_RichTextBox.Text = "Skill Loadouts Loaded: " + MainForm.AoBScanResultsSkillLoadout.Count().ToString() + " [" + res2.ToString("X").ToString();
+                        PlayerSkill_RichTextBox.Text = "已加载技能 loadout：" + MainForm.AoBScanResultsSkillLoadout.Count().ToString() + " [" + res2.ToString("X").ToString();
                     }
                     else
                     {
@@ -1034,11 +1034,11 @@ namespace CoreKeepersWorkshop
                 #region Congrats
 
                 // Display message to the user to head back to the main menu.
-                MessageBox.Show("Congratulations. Your skills where loaded successfully!\n\n" +
-                    "Please save and exit to the main menu before editing any skills!\n\n" +
-                    "(Not exiting to the main menu will cause skills not to stick and will revert back to their original values!)\n\n" +
-                    "Once completed, load back into a world and save.", 
-                    "Player Skill Editor", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                MessageBox.Show("技能已成功加载！\n\n" +
+                    "编辑技能前，请先保存并退出到主菜单！\n\n" +
+                    "（如果不退出到主菜单，技能修改可能不会保留，并会恢复为原始数值。）\n\n" +
+                    "完成后，请重新进入世界并保存。",
+                    "玩家技能编辑器", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                 #endregion
             }
             else
@@ -1119,7 +1119,7 @@ namespace CoreKeepersWorkshop
             if (MainForm.AoBScanResultsSkills == null)
             {
                 // Display error.
-                MessageBox.Show("You need to first scan for the Skills addresses!", "Player Skill Editor", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描技能地址！", "玩家技能编辑器", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -1232,12 +1232,12 @@ namespace CoreKeepersWorkshop
 
                         // Update the richtextbox.
                         // Update richtextbox with found addresses.
-                        PlayerSkill_RichTextBox.Text = "Addresses Loaded: 0";
+                        PlayerSkill_RichTextBox.Text = "已加载地址：0";
                         foreach (long res3 in MainForm.AoBScanResultsSkills)
                         {
-                            if (PlayerSkill_RichTextBox.Text == "Addresses Loaded: 0")
+                            if (PlayerSkill_RichTextBox.Text == "已加载地址：0")
                             {
-                                PlayerSkill_RichTextBox.Text = "Skill Loadouts Loaded: " + MainForm.AoBScanResultsSkills.Count().ToString() + ", Selected: " + useAddress + ", [" + res3.ToString("X").ToString();
+                                PlayerSkill_RichTextBox.Text = "已加载技能 loadout：" + MainForm.AoBScanResultsSkills.Count().ToString() + "，已选择：" + useAddress + "，[" + res3.ToString("X").ToString();
                             }
                             else
                             {
@@ -1263,8 +1263,8 @@ namespace CoreKeepersWorkshop
                         // MessageBox.Show("Found skill values out of range or duplicated. This typically means it was a bad address.\n\n" +
                         //    "- These addresses where automatically removed!", "Player Skill Editor", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
-                        MessageBox.Show("Something went wrong. No valid addresses remaining!\n\n" +
-                            "Please try reloading the game.", "Player Skill Editor", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show("出现问题：没有剩余的有效地址！\n\n" +
+                            "请尝试重新加载游戏。", "玩家技能编辑器", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
                         #region Toggle Controls
 
@@ -1311,9 +1311,9 @@ namespace CoreKeepersWorkshop
             if (warnUser)
             {
                 // Warn user.
-                MessageBox.Show("Found [" + warnUserCount + "] skill values out of range or duplicated.\n" +
-                    "(This typically means it was a bad address).\n\n" +
-                    "- These addresses where automatically removed!", "Player Skill Editor", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("发现 [" + warnUserCount + "] 个技能值超出范围或重复。\n" +
+                    "（这通常表示地址无效。）\n\n" +
+                    "- 这些地址已自动移除！", "玩家技能编辑器", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
                 // Reset vars.
                 warnUserCount = 0;
@@ -1384,12 +1384,12 @@ namespace CoreKeepersWorkshop
 
                     // Update the richtextbox.
                     // Update richtextbox with found addresses.
-                    PlayerSkill_RichTextBox.Text = "Addresses Loaded: 0";
+                    PlayerSkill_RichTextBox.Text = "已加载地址：0";
                     foreach (long res2 in MainForm.AoBScanResultsSkills)
                     {
-                        if (PlayerSkill_RichTextBox.Text == "Addresses Loaded: 0")
+                        if (PlayerSkill_RichTextBox.Text == "已加载地址：0")
                         {
-                            PlayerSkill_RichTextBox.Text = "Skill Loadouts Loaded: " + MainForm.AoBScanResultsSkills.Count().ToString() + ", Selected: " + useAddress + ", [" + res2.ToString("X").ToString();
+                            PlayerSkill_RichTextBox.Text = "已加载技能 loadout：" + MainForm.AoBScanResultsSkills.Count().ToString() + "，已选择：" + useAddress + "，[" + res2.ToString("X").ToString();
                         }
                         else
                         {
@@ -1399,8 +1399,8 @@ namespace CoreKeepersWorkshop
                     PlayerSkill_RichTextBox.Text += "]";
 
                     // Warn user.
-                    MessageBox.Show("A skill value was out of range. This typically means it was a bad address.\n\n" +
-                        "- The address was automatically removed!", "Player Skill Editor", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("某个技能值超出范围。这通常表示地址无效。\n\n" +
+                        "- 该地址已自动移除！", "玩家技能编辑器", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
                     // Reload the next address.
                     UpdateSkills();
@@ -1412,11 +1412,11 @@ namespace CoreKeepersWorkshop
                     // This was the only address! Not good.
 
                     // Warn user.
-                    MessageBox.Show("A skill value was out of range. This typically means it was a bad address.\n\n" +
-                        "- The address was automatically removed!", "Player Skill Editor", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("某个技能值超出范围。这通常表示地址无效。\n\n" +
+                        "- 该地址已自动移除！", "玩家技能编辑器", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
-                    MessageBox.Show("Something went wrong. No valid addresses remaining!\n\n" +
-                        "Please try reloading the game.", "Player Skill Editor", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("出现问题：没有剩余的有效地址！\n\n" +
+                        "请尝试重新加载游戏。", "玩家技能编辑器", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
                     #region Toggle Controls
 
@@ -1676,7 +1676,7 @@ namespace CoreKeepersWorkshop
             if (MainForm.AoBScanResultsSkills == null)
             {
                 // Display error.
-                MessageBox.Show("You need to first scan for the Skills addresses!", "Player Skill Editor", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描技能地址！", "玩家技能编辑器", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
                 // Disable controls.
                 ChangeSkills_Button.Enabled = false;
@@ -1805,7 +1805,7 @@ namespace CoreKeepersWorkshop
             if (MainForm.AoBScanResultsSkills == null)
             {
                 // Display error.
-                MessageBox.Show("You need to first scan for the Skills addresses!", "Player Skill Editor", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描技能地址！", "玩家技能编辑器", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
                 // Disable controls.
                 ChangeSkills_Button.Enabled = false;
@@ -1923,7 +1923,7 @@ namespace CoreKeepersWorkshop
             if (MainForm.AoBScanResultsSkills == null)
             {
                 // Display error.
-                MessageBox.Show("You need to first scan for the Skills addresses!", "Player Skill Editor", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("请先扫描技能地址！", "玩家技能编辑器", MessageBoxButtons.OK, MessageBoxIcon.Error);
 
                 // Disable controls.
                 ChangeSkills_Button.Enabled = false;

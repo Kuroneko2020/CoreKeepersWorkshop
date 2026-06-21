@@ -5,6 +5,14 @@
 
 ![thumbCKWNew](https://user-images.githubusercontent.com/33048298/190870510-69e52e39-fd39-4fea-a705-fdb44dac93df.png)
 
+## 中文修改版说明
+
+本仓库是基于上游项目 [RussDev7/CoreKeepersWorkshop](https://github.com/RussDev7/CoreKeepersWorkshop) 的中文修改版，不是 Core Keeper 或上游项目的官方中文版。当前中文修改来源为 [`Kuroneko2020/CoreKeepersWorkshop`](https://github.com/Kuroneko2020/CoreKeepersWorkshop) 的 `zh-cn-localization` 分支，主要覆盖界面文本、提示信息和部分数据展示，原项目功能、使用方式和限制请仍以上游说明为准。
+
+本项目继续遵守 GPL-3.0。发布或分发本中文修改版时，应保留 [LICENSE](LICENSE)、标明上游来源和中文修改内容；如果发布二进制包或 zip，应同时公开或提供与该二进制对应的源码。
+
+更多中文说明见 [README.zh-CN.md](README.zh-CN.md)。
+
 **CoreKeepersWorkshop** - The simple GUI inventory editor for Core Keeper. This app further lets you edit basic player features as well as world header information.
 
 ## Features
@@ -144,7 +152,9 @@ Also included in this theme tweak, is a more standardized collapsible GUI. The G
   - If you do not need the full IDE, you can install [Build Tools for Visual Studio](https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022).
 
 ## Legal
-- [License (GPL-3.0)](https://github.com/RussDev7/CoreKeepersWorkshop/blob/main/LICENSE)
+- [License (GPL-3.0)](LICENSE)
+- Upstream project: [RussDev7/CoreKeepersWorkshop](https://github.com/RussDev7/CoreKeepersWorkshop)
+- Chinese modified fork: [Kuroneko2020/CoreKeepersWorkshop](https://github.com/Kuroneko2020/CoreKeepersWorkshop), branch `zh-cn-localization`
 
 ## Support & Credits
 

@@ -181,7 +181,7 @@
             this.ChangeSkills_Button.Name = "ChangeSkills_Button";
             this.ChangeSkills_Button.Size = new System.Drawing.Size(97, 38);
             this.ChangeSkills_Button.TabIndex = 26;
-            this.ChangeSkills_Button.Text = "Change Skills";
+            this.ChangeSkills_Button.Text = "修改技能";
             this.ChangeSkills_Button.UseVisualStyleBackColor = true;
             this.ChangeSkills_Button.Click += new System.EventHandler(this.ChangeSkills_Button_Click);
             // 
@@ -232,11 +232,11 @@
             this.LvLRow1_Label.AutoSize = true;
             this.LvLRow1_Label.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.LvLRow1_Label.ForeColor = System.Drawing.Color.Snow;
-            this.LvLRow1_Label.Location = new System.Drawing.Point(10, 195);
+            this.LvLRow1_Label.Location = new System.Drawing.Point(6, 195);
             this.LvLRow1_Label.Name = "LvLRow1_Label";
-            this.LvLRow1_Label.Size = new System.Drawing.Size(29, 13);
+            this.LvLRow1_Label.Size = new System.Drawing.Size(34, 13);
             this.LvLRow1_Label.TabIndex = 0;
-            this.LvLRow1_Label.Text = "LVL:";
+            this.LvLRow1_Label.Text = "等级:";
             // 
             // IDRow1_Label
             // 
@@ -419,11 +419,11 @@
             this.LvLRow2_Label.AutoSize = true;
             this.LvLRow2_Label.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.LvLRow2_Label.ForeColor = System.Drawing.Color.Snow;
-            this.LvLRow2_Label.Location = new System.Drawing.Point(10, 301);
+            this.LvLRow2_Label.Location = new System.Drawing.Point(6, 301);
             this.LvLRow2_Label.Name = "LvLRow2_Label";
-            this.LvLRow2_Label.Size = new System.Drawing.Size(29, 13);
+            this.LvLRow2_Label.Size = new System.Drawing.Size(34, 13);
             this.LvLRow2_Label.TabIndex = 0;
-            this.LvLRow2_Label.Text = "LVL:";
+            this.LvLRow2_Label.Text = "等级:";
             // 
             // IDRow2_Label
             // 
@@ -617,11 +617,11 @@
             this.LvLRow3_Label.AutoSize = true;
             this.LvLRow3_Label.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.LvLRow3_Label.ForeColor = System.Drawing.Color.Snow;
-            this.LvLRow3_Label.Location = new System.Drawing.Point(10, 407);
+            this.LvLRow3_Label.Location = new System.Drawing.Point(6, 407);
             this.LvLRow3_Label.Name = "LvLRow3_Label";
-            this.LvLRow3_Label.Size = new System.Drawing.Size(29, 13);
+            this.LvLRow3_Label.Size = new System.Drawing.Size(34, 13);
             this.LvLRow3_Label.TabIndex = 0;
-            this.LvLRow3_Label.Text = "LVL:";
+            this.LvLRow3_Label.Text = "等级:";
             // 
             // Skill7_Panel
             // 
@@ -740,7 +740,7 @@
             this.MaxAllSkills_Button.Name = "MaxAllSkills_Button";
             this.MaxAllSkills_Button.Size = new System.Drawing.Size(44, 38);
             this.MaxAllSkills_Button.TabIndex = 28;
-            this.MaxAllSkills_Button.Text = "Max";
+            this.MaxAllSkills_Button.Text = "最大";
             this.MaxAllSkills_Button.UseVisualStyleBackColor = true;
             this.MaxAllSkills_Button.Click += new System.EventHandler(this.MaxAllSkills_Button_Click);
             // 
@@ -751,7 +751,7 @@
             this.ResetAllSkills_Button.Name = "ResetAllSkills_Button";
             this.ResetAllSkills_Button.Size = new System.Drawing.Size(44, 38);
             this.ResetAllSkills_Button.TabIndex = 27;
-            this.ResetAllSkills_Button.Text = "Reset";
+            this.ResetAllSkills_Button.Text = "重置";
             this.ResetAllSkills_Button.UseVisualStyleBackColor = true;
             this.ResetAllSkills_Button.Click += new System.EventHandler(this.ResetAllSkills_Button_Click);
             // 
@@ -881,11 +881,11 @@
             this.LvLRow4_Label.AutoSize = true;
             this.LvLRow4_Label.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Underline, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.LvLRow4_Label.ForeColor = System.Drawing.Color.Snow;
-            this.LvLRow4_Label.Location = new System.Drawing.Point(10, 512);
+            this.LvLRow4_Label.Location = new System.Drawing.Point(6, 512);
             this.LvLRow4_Label.Name = "LvLRow4_Label";
-            this.LvLRow4_Label.Size = new System.Drawing.Size(29, 13);
+            this.LvLRow4_Label.Size = new System.Drawing.Size(34, 13);
             this.LvLRow4_Label.TabIndex = 0;
-            this.LvLRow4_Label.Text = "LVL:";
+            this.LvLRow4_Label.Text = "等级:";
             // 
             // GetPlayerSkillAddresses_Button
             // 
@@ -893,7 +893,7 @@
             this.GetPlayerSkillAddresses_Button.Name = "GetPlayerSkillAddresses_Button";
             this.GetPlayerSkillAddresses_Button.Size = new System.Drawing.Size(197, 38);
             this.GetPlayerSkillAddresses_Button.TabIndex = 0;
-            this.GetPlayerSkillAddresses_Button.Text = "Get Player Skill Addresses";
+            this.GetPlayerSkillAddresses_Button.Text = "获取玩家技能地址";
             this.GetPlayerSkillAddresses_Button.UseVisualStyleBackColor = true;
             this.GetPlayerSkillAddresses_Button.Click += new System.EventHandler(this.GetPlayerSkillAddresses_Button_Click);
             // 
@@ -914,7 +914,7 @@
             this.PlayerSkill_RichTextBox.ScrollBars = System.Windows.Forms.RichTextBoxScrollBars.None;
             this.PlayerSkill_RichTextBox.Size = new System.Drawing.Size(197, 21);
             this.PlayerSkill_RichTextBox.TabIndex = 36;
-            this.PlayerSkill_RichTextBox.Text = "Addresses Loaded: 0";
+            this.PlayerSkill_RichTextBox.Text = "已加载地址：0";
             // 
             // PreviousSkillAddress_Button
             // 
@@ -923,7 +923,7 @@
             this.PreviousSkillAddress_Button.Name = "PreviousSkillAddress_Button";
             this.PreviousSkillAddress_Button.Size = new System.Drawing.Size(70, 23);
             this.PreviousSkillAddress_Button.TabIndex = 1;
-            this.PreviousSkillAddress_Button.Text = "Previous";
+            this.PreviousSkillAddress_Button.Text = "上一个";
             this.PreviousSkillAddress_Button.UseVisualStyleBackColor = true;
             this.PreviousSkillAddress_Button.Click += new System.EventHandler(this.PreviousSkillAddress_Button_Click);
             // 
@@ -934,7 +934,7 @@
             this.NextSkillAddress_Button.Name = "NextSkillAddress_Button";
             this.NextSkillAddress_Button.Size = new System.Drawing.Size(70, 23);
             this.NextSkillAddress_Button.TabIndex = 2;
-            this.NextSkillAddress_Button.Text = "Next";
+            this.NextSkillAddress_Button.Text = "下一个";
             this.NextSkillAddress_Button.UseVisualStyleBackColor = true;
             this.NextSkillAddress_Button.Click += new System.EventHandler(this.NextSkillAddress_Button_Click);
             // 
@@ -945,7 +945,7 @@
             this.UseSkillAddress_Button.Name = "UseSkillAddress_Button";
             this.UseSkillAddress_Button.Size = new System.Drawing.Size(45, 23);
             this.UseSkillAddress_Button.TabIndex = 3;
-            this.UseSkillAddress_Button.Text = "Use";
+            this.UseSkillAddress_Button.Text = "使用";
             this.UseSkillAddress_Button.UseVisualStyleBackColor = true;
             this.UseSkillAddress_Button.Click += new System.EventHandler(this.UseSkillAddress_Button_Click);
             // 
@@ -956,9 +956,9 @@
             this.UseEXPValues_CheckBox.ForeColor = System.Drawing.Color.Lime;
             this.UseEXPValues_CheckBox.Location = new System.Drawing.Point(11, 617);
             this.UseEXPValues_CheckBox.Name = "UseEXPValues_CheckBox";
-            this.UseEXPValues_CheckBox.Size = new System.Drawing.Size(104, 17);
+            this.UseEXPValues_CheckBox.Size = new System.Drawing.Size(104, 20);
             this.UseEXPValues_CheckBox.TabIndex = 25;
-            this.UseEXPValues_CheckBox.Text = "Use EXP Values";
+            this.UseEXPValues_CheckBox.Text = "使用 EXP 数值";
             this.UseEXPValues_CheckBox.UseVisualStyleBackColor = true;
             this.UseEXPValues_CheckBox.CheckedChanged += new System.EventHandler(this.UseEXPValues_CheckBox_CheckedChanged);
             // 

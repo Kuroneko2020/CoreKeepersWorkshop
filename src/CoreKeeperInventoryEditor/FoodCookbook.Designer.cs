@@ -78,14 +78,14 @@ namespace CoreKeepersWorkshop
             // itemName
             // 
             this.itemName.FillWeight = 130F;
-            this.itemName.HeaderText = "Name";
+            this.itemName.HeaderText = "名称";
             this.itemName.Name = "itemName";
             this.itemName.ReadOnly = true;
             // 
             // itemStats
             // 
             this.itemStats.FillWeight = 280F;
-            this.itemStats.HeaderText = "Stats";
+            this.itemStats.HeaderText = "属性";
             this.itemStats.Name = "itemStats";
             this.itemStats.ReadOnly = true;
             // 
@@ -99,14 +99,14 @@ namespace CoreKeepersWorkshop
             // itemVariation
             // 
             this.itemVariation.FillWeight = 50F;
-            this.itemVariation.HeaderText = "Variation";
+            this.itemVariation.HeaderText = "变体";
             this.itemVariation.Name = "itemVariation";
             this.itemVariation.ReadOnly = true;
             // 
             // itemSkillset
             // 
             this.itemSkillset.FillWeight = 40F;
-            this.itemSkillset.HeaderText = "Skillset";
+            this.itemSkillset.HeaderText = "技能组";
             this.itemSkillset.Name = "itemSkillset";
             this.itemSkillset.ReadOnly = true;
             // 
@@ -116,7 +116,7 @@ namespace CoreKeepersWorkshop
             this.SearchForItem_Button.Name = "SearchForItem_Button";
             this.SearchForItem_Button.Size = new System.Drawing.Size(103, 22);
             this.SearchForItem_Button.TabIndex = 1;
-            this.SearchForItem_Button.Text = "Search For Item";
+            this.SearchForItem_Button.Text = "搜索物品";
             this.SearchForItem_Button.UseVisualStyleBackColor = true;
             this.SearchForItem_Button.Click += new System.EventHandler(this.SearchForItem_Button_Click);
             // 
@@ -152,7 +152,7 @@ namespace CoreKeepersWorkshop
             this.ItemAmount_Button.Name = "ItemAmount_Button";
             this.ItemAmount_Button.Size = new System.Drawing.Size(75, 22);
             this.ItemAmount_Button.TabIndex = 0;
-            this.ItemAmount_Button.Text = "Amount";
+            this.ItemAmount_Button.Text = "数量";
             this.ItemAmount_Button.UseVisualStyleBackColor = true;
             // 
             // Main_GroupBox
